@@ -9,6 +9,13 @@
 .muted { color: var(--ink-secondary); }
 .brand { text-decoration: none; }
 
+/* Menu thả xuống trên thanh điều hướng: trông như một liên kết, không phải ô chọn */
+nav details.dropdown > summary:not([role]) {
+  border: none;
+  background: transparent;
+  color: var(--pico-primary);
+}
+
 /* Chữ số thẳng cột trong bảng */
 td, th { font-variant-numeric: tabular-nums; }
 
@@ -48,8 +55,96 @@ td.note { max-width: 22rem; overflow-wrap: anywhere; color: var(--ink-secondary)
   gap: 0 1rem;
   align-items: flex-end;
 }
-.filter-row label { flex: 1 1 10rem; }
+.filter-row label { flex: 1 1 10rem; max-width: 20rem; }
 .filter-buttons { display: flex; gap: 1rem; align-items: center; margin-bottom: var(--pico-spacing); }
 .filter-buttons button { margin-bottom: 0; }
 
 .pagination { display: flex; gap: 1.5rem; align-items: center; justify-content: center; }
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--pico-spacing);
+}
+.page-head h1 { margin-bottom: 0; }
+.note-text { font-size: .85rem; margin-bottom: 0; }
+article > header { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline; }
+
+/* ---- Khung biểu đồ: chiều cao cố định gồm cả phần nhãn trục ---- */
+.chart-box { position: relative; height: 18rem; margin-bottom: var(--pico-spacing); }
+.chart-box.small { height: 11rem; }
+
+/* ---- Ô màu nhỏ đứng cạnh tên nhóm bài (màu khớp với biểu đồ) ---- */
+.swatch {
+  display: inline-block;
+  width: .7rem;
+  height: .7rem;
+  margin-right: .4rem;
+  border-radius: 2px;
+}
+.swatch-push     { background: #257de0; }
+.swatch-pull     { background: #f47230; }
+.swatch-legs     { background: #00b894; }
+.swatch-core     { background: #f2a600; }
+.swatch-skill    { background: #ee7fac; }
+.swatch-cardio   { background: #008a17; }
+.swatch-mobility { background: #6a4ce2; }
+
+/* ---- Heatmap kiểu Anki: 7 hàng (thứ) × mỗi cột một tuần ---- */
+/* --cell: cạnh của một ô; màn hình rộng thì ô to hơn để heatmap lấp gần hết bề ngang */
+.heatmap-scroll { overflow-x: auto; padding-bottom: .25rem; }
+.heatmap { --cell: 12px; display: inline-flex; gap: 6px; font-size: 10px; line-height: var(--cell); color: var(--ink-secondary); }
+@media (min-width: 1280px) { .heatmap { --cell: 16px; font-size: 11px; } }
+.heatmap-days { display: grid; grid-template-rows: 14px repeat(7, var(--cell)); row-gap: 3px; }
+.heatmap-main { display: grid; row-gap: 3px; }
+.heatmap-months {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--cell);
+  column-gap: 3px;
+  height: 14px;
+  line-height: 14px;
+}
+.heatmap-months span { white-space: nowrap; overflow: visible; }
+.heatmap-grid {
+  display: grid;
+  grid-template-rows: repeat(7, var(--cell));
+  grid-auto-flow: column;
+  grid-auto-columns: var(--cell);
+  gap: 3px;
+}
+.hm-cell { display: inline-block; width: var(--cell, 12px); height: var(--cell, 12px); border-radius: 2px; }
+/* Thang màu tuần tự một tông (xanh dương), nhạt → đậm; mức 0 là xám trung tính */
+.hm-l0 { background: #ebedf0; }
+.hm-l1 { background: #b6d5f8; }
+.hm-l2 { background: #6aabf1; }
+.hm-l3 { background: #2370cd; }
+.hm-l4 { background: #0e3d7e; }
+.hm-out { background: transparent; }
+.hm-today { outline: 1px solid #191919; outline-offset: 1px; }
+.heatmap-grid .hm-cell[data-date]:hover { outline: 2px solid #191919; outline-offset: 0; }
+
+.heatmap-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: .5rem;
+}
+.heatmap-footer p { margin: 0; font-size: .85rem; }
+.heatmap-legend { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: center; font-size: .8rem; }
+.legend-item { display: inline-flex; gap: .3rem; align-items: center; }
+
+/* Dòng thống kê kiểu Anki bên dưới heatmap */
+.stat-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 2rem;
+  margin: 1rem 0 .5rem;
+  color: var(--ink-secondary);
+}
+.stat-line strong { color: #191919; font-size: 1.15rem; margin: 0 .15rem; }

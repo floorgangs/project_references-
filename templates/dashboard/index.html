@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% set active_page = "dashboard" %}
+{% set use_charts = true %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <a href="{{ url_for('workouts.create') }}" role="button">+ Log workout</a>
+</div>
+
+{# Một hàng bộ lọc phía trên những gì nó áp dụng: heatmap, thống kê và biểu đồ tuần #}
+<form method="get" action="{{ url_for('dashboard.index') }}" class="filter-row">
+  <label>Period
+    <select name="year" data-autosubmit>
+      <option value="" {% if year is none %}selected{% endif %}>Last 365 days</option>
+      {% for y in years %}
+        <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <noscript><div class="filter-buttons"><button type="submit">Show</button></div></noscript>
+</form>
+
+<article>
+  <header>
+    <strong>Training heatmap</strong>
+    <span class="muted">{{ start }} → {{ end }}</span>
+  </header>
+
+  <div class="heatmap-scroll">
+    <div class="heatmap">
+      <div class="heatmap-days" aria-hidden="true">
+        <span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span>
+      </div>
+      <div class="heatmap-main">
+        <div class="heatmap-months" aria-hidden="true">
+          {% for week in weeks %}<span>{{ week.month_label }}</span>{% endfor %}
+        </div>
+        <div class="heatmap-grid" role="img"
+             aria-label="Training heatmap: {{ stats.sessions }} sessions between {{ start }} and {{ end }}">
+          {% for week in weeks %}
+            {% for cell in week.cells %}
+              {% if cell.in_range %}
+              <span class="hm-cell hm-l{{ cell.level }}{% if cell.is_today %} hm-today{% endif %}"
+                    title="{{ cell.date }}: {{ cell.sets }} sets"
+                    data-date="{{ cell.date.strftime('%a %d %b %Y') }}" data-sets="{{ cell.sets }}"></span>
+              {% else %}
+              <span class="hm-cell hm-out"></span>
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="heatmap-footer">
+    <p id="heatmap-caption" class="muted" aria-live="polite">Hover over a day to see its date and total sets.</p>
+    <div class="heatmap-legend">
+      <span class="muted">Sets per day:</span>
+      {% for label in legend %}
+        <span class="legend-item"><span class="hm-cell hm-l{{ loop.index0 }}"></span>{{ label }}</span>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# Dòng thống kê kiểu Anki #}
+  <div class="stat-line">
+    <span>Daily average <strong>{{ stats.avg_sets }}</strong> sets</span>
+    <span>Days trained <strong>{{ stats.pct_days }}%</strong></span>
+    <span>Current streak <strong>{{ current_streak }}</strong> week{{ "" if current_streak == 1 else "s" }}</span>
+    <span>Longest streak <strong>{{ longest_streak }}</strong> week{{ "" if longest_streak == 1 else "s" }}</span>
+    <span>Total sessions <strong>{{ stats.sessions }}</strong></span>
+  </div>
+  <p class="muted note-text">
+    Daily average counts only days you trained. A week counts toward a streak when it has at least
+    <strong>{{ target }}</strong> sessions (a session = a day with at least one record); the current week counts once it
+    reaches the target. Streaks use your whole history; the other numbers use the period selected above.
+  </p>
+</article>
+
+<article>
+  <header><strong>Sets per week by category</strong></header>
+  {% if weekly.datasets %}
+    <div class="chart-box">
+      <canvas id="weekly-chart" role="img" aria-label="Stacked bar chart: total sets per week, split by exercise category"></canvas>
+    </div>
+    <details>
+      <summary>Show this data as a table</summary>
+      <div class="table-wrap">
+        <table class="striped">
+          <thead>
+            <tr><th>Week of</th>{% for ds in weekly.datasets %}<th>{{ ds.label }}</th>{% endfor %}<th>Total</th></tr>
+          </thead>
+          <tbody>
+          {% for week in weekly.weeks %}
+            {% set i = loop.index0 %}
+            <tr>
+              <td>{{ week }}</td>
+              {% for ds in weekly.datasets %}<td>{{ ds.data[i] }}</td>{% endfor %}
+              <td>{{ weekly.totals[i] }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  {% else %}
+    <p class="muted">No workouts in this period.</p>
+  {% endif %}
+</article>
+
+<article>
+  <header>
+    <strong>Personal records</strong>
+    <span class="muted">best single set for each exercise</span>
+  </header>
+  {% if records %}
+    <div class="table-wrap">
+      <table class="striped">
+        <thead><tr><th>Exercise</th><th>Category</th><th>Best set</th><th>First achieved</th></tr></thead>
+        <tbody>
+        {% for r in records %}
+          <tr>
+            <td>{{ r.name }}</td>
+            <td><span class="swatch swatch-{{ r.category }}"></span>{{ r.category }}</td>
+            <td>{{ r.best_reps }} {{ r.unit|unit_short }}</td>
+            <td>{{ r.achieved_on }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">No workouts yet. <a href="{{ url_for('workouts.create') }}">Log your first workout</a>.</p>
+  {% endif %}
+</article>
+{% endblock %}
+
+{% block scripts %}
+{% if weekly.datasets %}
+<script>
+  CaliCharts.stackedBar("weekly-chart", {{ weekly|tojson }}, "Sets");
+</script>
+{% endif %}
+{% endblock %}

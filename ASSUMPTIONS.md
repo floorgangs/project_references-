@@ -155,6 +155,81 @@ có ghi thêm **file liên quan**, để bạn sửa đúng chỗ nếu muốn �
 
 ---
 
+## B. Dashboard và thống kê
+
+File liên quan: `services/heatmap.py`, `services/streaks.py`, `services/records.py`, `services/weekly_volume.py`.
+
+### B.1 "365 ngày gần nhất, có chọn năm"
+
+- **Yêu cầu gốc:** "lưới 7 hàng × khoảng 53 cột cho 365 ngày gần nhất, có chọn năm."
+- **Cách hiểu:** Hai chế độ xem: mặc định là 365 ngày tính đến hôm nay, và khi chọn một năm thì xem đúng năm dương lịch đó.
+- **Lựa chọn:** Ô "Period" có lựa chọn *Last 365 days* và các năm có dữ liệu (luôn có năm hiện tại).
+  Chọn năm thì hiện 1/1 → 31/12 của năm đó. Ngày trong tương lai để trống.
+- **Lý do:** Giống heatmap của Anki/GitHub. Xem theo năm giúp so sánh các năm với nhau.
+
+### B.2 Tuần bắt đầu từ thứ Hai
+
+- **Yêu cầu gốc:** Không nói tuần bắt đầu ngày nào.
+- **Lựa chọn:** Tuần tính từ **thứ Hai đến Chủ nhật** (theo chuẩn ISO), dùng chung cho cột heatmap, streak và biểu đồ tuần.
+- **Lý do:** Ở Việt Nam thường coi thứ Hai là đầu tuần. Dùng chung một định nghĩa thì cột heatmap khớp với tuần của streak.
+
+### B.3 5 mức màu = 1 mức "không tập" + 4 mức đậm dần, ngưỡng cố định
+
+- **Yêu cầu gốc:** "Màu chia 5 mức theo tổng số hiệp trong ngày."
+- **Cách hiểu:** Có thể là 5 mức *kể cả* ô trống (như GitHub), hoặc 5 mức màu *cộng thêm* ô trống. Ngưỡng có thể cố định
+  hoặc tương đối (chia theo phân vị dữ liệu của bạn).
+- **Lựa chọn:** 5 mức **kể cả** mức 0. Ngưỡng **cố định**: 0 hiệp → mức 0; 1–5 → 1; 6–11 → 2; 12–17 → 3; từ 18 → 4
+  (hằng số `LEVEL_THRESHOLDS` trong `services/heatmap.py`). Chú thích dưới heatmap ghi rõ các ngưỡng này.
+  Màu dùng thang **xanh dương** từ nhạt đến đậm, không dùng màu xanh lá như Anki.
+- **Lý do:** Ngưỡng cố định thì dễ hiểu ("18 hiệp là ô đậm nhất") và dễ test. Ngưỡng tương đối sẽ đổi màu của ngày cũ mỗi khi
+  có dữ liệu mới. Thang một tông màu theo hướng dẫn trực quan hóa dữ liệu thì đọc được cả với người mù màu.
+  Muốn đổi thì chỉ cần sửa một dòng.
+
+### B.4 Phạm vi của các con số dưới heatmap
+
+- **Yêu cầu gốc:** "số hiệp trung bình mỗi ngày có tập, % số ngày có tập, streak…, tổng số buổi tập."
+- **Cách hiểu:** Không nói tính trong khoảng nào.
+- **Lựa chọn:**
+  - *Số hiệp trung bình*, *% số ngày có tập* và *tổng số buổi* tính trong **khoảng đang xem** (365 ngày hoặc năm đã chọn),
+    không tính ngày tương lai. Ví dụ xem năm 2026 vào ngày 19/12 thì mẫu số của "% ngày" là 353 ngày.
+  - *Streak hiện tại* và *streak dài nhất* tính trên **toàn bộ lịch sử**, không phụ thuộc năm đang xem.
+- **Lý do:** "Streak hiện tại" chỉ có nghĩa khi tính tới hôm nay. Các số còn lại đổi theo năm thì mới so sánh được giữa các năm.
+
+### B.5 Streak theo tuần
+
+- **Yêu cầu gốc:** "một tuần được tính khi có ít nhất `weekly_session_target` buổi."
+- **Cách hiểu:** Hai chỗ chưa rõ là (1) tuần hiện tại đang dở thì sao, (2) đổi mục tiêu thì các tuần cũ tính theo mục tiêu nào.
+- **Lựa chọn:**
+  - Tuần hiện tại **đã đạt** thì được cộng vào streak. **Chưa đạt** thì *không* làm đứt streak, vì tuần chưa hết,
+    và streak hiện tại được đếm từ tuần trước.
+  - Mọi tuần, kể cả tuần cũ, đều so với mục tiêu **hiện tại** trong hồ sơ.
+  - Bản ghi test (`is_test = 1`) vẫn tính là buổi tập.
+- **Lý do:** Nếu sáng thứ Hai streak đã về 0 chỉ vì tuần mới chưa tập thì rất vô lý. Không lưu lịch sử mục tiêu cho đơn giản.
+
+### B.6 Kỷ lục (PR) và flash "🏆 New PR"
+
+- **Yêu cầu gốc:** "kết quả tốt nhất (số lần hoặc số giây trong một hiệp) của từng bài, kèm ngày đạt. Khi lưu một bản ghi
+  phá kỷ lục cũ thì hiện flash."
+- **Lựa chọn:**
+  - Kỷ lục = `reps` lớn nhất của bài (mọi hiệp trong một bản ghi bằng nhau, xem A.2). *Ngày đạt* = **lần đầu tiên**
+    đạt con số đó (các lần bằng sau đó không đổi ngày).
+  - Flash chỉ hiện khi kết quả **vượt hẳn** kỷ lục cũ. Bằng kỷ lục thì không tính. **Bản ghi đầu tiên** của một bài cũng không
+    tính, vì chưa có "kỷ lục cũ" để phá.
+  - Áp dụng cả khi **sửa** bản ghi (so với mọi bản ghi *khác* của bài đó).
+  - So sánh với mọi bản ghi khác **bất kể ngày**: thêm một bản ghi cho ngày cũ mà cao hơn tất cả thì vẫn là PR mới.
+  - Bản ghi test cũng được tính vào kỷ lục.
+- **Lý do:** Đơn giản và đúng nghĩa đen của "phá kỷ lục cũ".
+
+### B.7 Biểu đồ số hiệp mỗi tuần
+
+- **Yêu cầu gốc:** "Biểu đồ số hiệp mỗi tuần, chia màu theo nhóm bài."
+- **Lựa chọn:** Biểu đồ cột chồng, mỗi cột là một tuần (thứ Hai → Chủ nhật) trong khoảng đang xem. Mỗi nhóm bài có một màu
+  **cố định**. Nhóm không có dữ liệu thì không hiện trong chú thích. Bên dưới có bảng số liệu (bấm để mở).
+- **Lý do:** Màu gắn với nhóm chứ không gắn với thứ tự, nên lọc năm khác thì "push" vẫn là màu xanh dương.
+  Bảng số liệu giúp đọc chính xác từng con số.
+
+---
+
 ## I. Dữ liệu
 
 ### I.1 File CSV xuất ra

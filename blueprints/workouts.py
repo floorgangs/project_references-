@@ -8,6 +8,7 @@ from flask import Blueprint, Response, flash, redirect, render_template, request
 
 from blueprints.helpers import clean_text, parse_date, parse_filter_date, parse_int, safe_next_url
 from db import fetch_one_or_404, get_db
+from services import records
 
 bp = Blueprint("workouts", __name__, url_prefix="/workouts")
 
@@ -141,6 +142,16 @@ def flash_errors(errors):
         flash(message, "error")
 
 
+def flash_if_new_pr(exercise_id, reps, workout_id):
+    """Hiện flash "🏆 New PR" nếu kết quả vừa lưu vượt kỷ lục cũ của bài (so với mọi bản ghi khác)."""
+    db = get_db()
+    old_best = records.previous_best(db, exercise_id, workout_id)
+    if records.is_new_pr(reps, old_best):
+        exercise = db.execute("SELECT name, unit FROM exercises WHERE id = ?", (exercise_id,)).fetchone()
+        unit = "s" if exercise["unit"] == "seconds" else "reps"
+        flash(f"🏆 New PR: {exercise['name']}, {reps} {unit} in one set (previous best: {old_best} {unit}).", "pr")
+
+
 @bp.route("/")
 def index():
     """Danh sách bản ghi tập, mới nhất trên cùng; lọc theo bài tập và khoảng ngày; chia trang."""
@@ -177,10 +188,11 @@ def create():
             flash_errors(errors)
             return render_workout_form(request.form, "Log workout", status=400)
         db = get_db()
-        db.execute(INSERT_SQL, (data["date"], data["exercise_id"], data["sets"], data["reps"],
-                                data["note"], data["program_id"], data["is_test"]))
+        cursor = db.execute(INSERT_SQL, (data["date"], data["exercise_id"], data["sets"], data["reps"],
+                                         data["note"], data["program_id"], data["is_test"]))
         db.commit()
         flash("Workout saved.", "success")
+        flash_if_new_pr(data["exercise_id"], data["reps"], cursor.lastrowid)
         return redirect(safe_next_url(request.form.get("next")) or url_for("workouts.index"))
 
     form = {
@@ -210,6 +222,7 @@ def edit(workout_id):
                                 data["note"], data["program_id"], data["is_test"], workout_id))
         db.commit()
         flash("Workout updated.", "success")
+        flash_if_new_pr(data["exercise_id"], data["reps"], workout_id)
         return redirect(safe_next_url(request.form.get("next")) or url_for("workouts.index"))
 
     form = dict(row)

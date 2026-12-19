@@ -5,7 +5,7 @@
 
 ## Trạng thái
 
-- Giai đoạn hiện tại: **2, dashboard + heatmap + bảng kỷ lục** (giai đoạn 0–1 đã xong)
+- Giai đoạn hiện tại: **3, program** (giai đoạn 0–2 đã xong)
 - Lần cập nhật gần nhất: 2026-12-19
 
 ## Quy ước chung
@@ -30,7 +30,7 @@
   - Route xuất CSV, `backup.py`
   - `seed_demo.py` bản đầu (bài tập + 8 tháng bản ghi tập)
   - Template gốc `base.html` (Pico.css qua CDN), flash message, hộp thoại xác nhận
-- [ ] **2. Dashboard + heatmap + bảng kỷ lục**
+- [x] **2. Dashboard + heatmap + bảng kỷ lục**
   - `services/heatmap.py` (lưới 7 hàng × ~53 cột, 5 mức màu, chọn năm)
   - `services/streaks.py` (streak theo tuần)
   - `services/records.py` (PR, flash "🏆 New PR")
@@ -69,3 +69,5 @@
 - **GĐ 1:** CRUD bản ghi tập + bài tập, CSV, `backup.py`, `init_db.py`, `seed_demo.py` (bài tập, 3 program,
   khoảng 470 bản ghi). 24 test qua. Chạy thử server: các trang trả về 200, id không tồn tại trả về 404, POST thiếu
   token CSRF bị từ chối (400), POST có token thì lưu được (tiếng Việt lưu đúng).
+- **GĐ 2:** dashboard (heatmap 7×53, chọn năm, dòng thống kê, streak theo tuần, PR + flash, biểu đồ cột chồng theo nhóm).
+  58 test qua. Đã chụp màn hình bằng Edge headless để kiểm tra bố cục; `node --check` cho các file JS.

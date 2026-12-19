@@ -10,8 +10,8 @@ from flask import url_for
 import db
 import seed_demo
 
-# Route chưa trả về 200 ở giai đoạn này (sẽ bỏ dần): trang chủ tạm chuyển hướng ở giai đoạn 1.
-TEMPORARY_REDIRECTS = {"dashboard.index"}
+# Route chưa trả về 200 ở giai đoạn này (nếu có, sẽ bỏ dần).
+TEMPORARY_REDIRECTS = set()
 
 
 def ids_for_url(conn):

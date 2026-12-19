@@ -27,3 +27,19 @@ document.querySelectorAll("select[data-autosubmit]").forEach(function (select) {
     select.form.submit();
   });
 });
+
+// 4) Heatmap: rê chuột vào một ô thì hiện ngày và số hiệp ở dòng chú thích bên dưới.
+//    (Mỗi ô cũng có thuộc tính title, nên trình duyệt hiện tooltip kể cả khi tắt JavaScript.)
+document.querySelectorAll(".heatmap-grid").forEach(function (grid) {
+  const caption = document.getElementById("heatmap-caption");
+  grid.addEventListener("mouseover", function (event) {
+    const cell = event.target.closest("[data-date]");
+    if (!cell || !caption) return;
+    const sets = Number(cell.dataset.sets);
+    caption.textContent = cell.dataset.date + ": " +
+      (sets === 0 ? "no training" : sets + (sets === 1 ? " set" : " sets"));
+  });
+  // Màn hình hẹp: cuộn heatmap về cuối để thấy ngay những tuần gần nhất
+  const scroller = grid.closest(".heatmap-scroll");
+  if (scroller) scroller.scrollLeft = scroller.scrollWidth;
+});
