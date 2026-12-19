@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "macros.html" import delete_button %}
+{% set active_page = "body" %}
+{% block title %}Edit photo{% endblock %}
+
+{% block content %}
+<h1>Edit photo</h1>
+
+<div class="grid">
+  <figure class="photo-large">
+    <img src="{{ url_for('photos.file', photo_id=photo.id) }}" alt="Progress photo from {{ photo.date }}">
+  </figure>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Date taken
+      <input type="date" name="date" max="{{ today_iso }}" value="{{ form.get('date') or '' }}">
+    </label>
+    <label>Note
+      <input type="text" name="note" maxlength="500" value="{{ form.get('note') or '' }}">
+    </label>
+    <div class="form-actions">
+      <button type="submit">Save</button>
+      <a href="{{ url_for('photos.index') }}" class="secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<div class="danger-zone">
+  {{ delete_button(url_for('photos.delete', photo_id=photo.id), "Delete this photo permanently?", label="Delete photo") }}
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% set active_page = "profile" %}
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<h1>Profile</h1>
+
+<form method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="grid">
+    <label>Height (cm)
+      <input type="number" name="height_cm" min="50" max="250" step="0.1" value="{{ form.get('height_cm') or '' }}">
+      <small>Used to calculate BMI.</small>
+    </label>
+    <label>Birth year
+      <input type="number" name="birth_year" min="1900" max="{{ today_iso[:4] }}" value="{{ form.get('birth_year') or '' }}">
+      <small>Your age (this year − birth year) picks the reference table for fitness tests.</small>
+    </label>
+  </div>
+  <div class="grid">
+    <label>Sex
+      <select name="sex">
+        <option value="" {% if not form.get('sex') %}selected{% endif %}>Not set</option>
+        <option value="male" {% if form.get('sex') == 'male' %}selected{% endif %}>Male</option>
+        <option value="female" {% if form.get('sex') == 'female' %}selected{% endif %}>Female</option>
+      </select>
+      <small>Fitness reference tables are split by sex.</small>
+    </label>
+    <label>Weekly session target
+      <input type="number" name="weekly_session_target" min="1" max="7" value="{{ form.get('weekly_session_target') or '' }}">
+      <small>A week counts toward your streak when it has at least this many sessions.</small>
+    </label>
+  </div>
+  <button type="submit">Save profile</button>
+</form>
+{% endblock %}

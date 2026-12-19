@@ -5,7 +5,7 @@
 
 ## Trạng thái
 
-- Giai đoạn hiện tại: **4, chỉ số cơ thể + ảnh** (giai đoạn 0–3 đã xong)
+- Giai đoạn hiện tại: **5, test thể lực** (giai đoạn 0–4 đã xong)
 - Lần cập nhật gần nhất: 2026-12-19
 
 ## Quy ước chung
@@ -41,7 +41,7 @@
   - `services/program_report.py`: tiến độ "Day X of Y", tỷ lệ tuân thủ, mốc test, báo cáo cuối đợt
   - Form chấm điểm, nhận xét, Keep / Adjust / Drop; danh sách so sánh có sắp xếp
   - Test: tỷ lệ tuân thủ, phần trăm cải thiện
-- [ ] **4. Chỉ số cơ thể + ảnh**
+- [x] **4. Chỉ số cơ thể + ảnh**
   - Blueprint `body`: hồ sơ, CRUD chỉ số, BMI, biểu đồ, bảng tổng hợp theo năm
   - Blueprint `photos`: upload (Pillow kiểm tra nội dung), lưu ngoài `static/`, thư viện theo năm, trang so sánh
   - Test: upload (.exe, .php đổi đuôi, > 5 MB)
@@ -73,3 +73,8 @@
   58 test qua. Đã chụp màn hình bằng Edge headless để kiểm tra bố cục; `node --check` cho các file JS.
 - **GĐ 3:** program (CRUD, bài dự kiến, Day X of Y, tuân thủ, test day, báo cáo + tự đánh giá, bảng so sánh
   sắp xếp được). 88 test qua. Đã chụp màn hình danh sách, chi tiết, báo cáo; sửa nút submit bị Pico kéo rộng 100%.
+- **GĐ 4:** hồ sơ, chỉ số cơ thể (CRUD, BMI, 2 biểu đồ, lọc năm, tổng hợp theo năm), ảnh (upload kiểm tra bằng Pillow,
+  tên uuid trong `instance/uploads/`, thư viện theo năm, so sánh 2 ảnh kèm cân nặng gần nhất). Seed thêm hồ sơ và 104 lần cân.
+  106 test qua. Chạy thử server thật: upload có token → 302, thiếu token → 400, `.exe` → 400, 6 MB → 413.
+  **Lưu ý:** không viết chuỗi giống webshell PHP thật vào file test, Windows Defender sẽ chặn ghi file
+  (đã gặp, đổi sang đoạn PHP vô hại chỉ có `echo`).

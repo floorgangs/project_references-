@@ -43,3 +43,15 @@ document.querySelectorAll(".heatmap-grid").forEach(function (grid) {
   const scroller = grid.closest(".heatmap-scroll");
   if (scroller) scroller.scrollLeft = scroller.scrollWidth;
 });
+
+// 5) Upload ảnh: báo ngay nếu file lớn hơn giới hạn, khỏi phải chờ gửi lên mới bị từ chối.
+//    Đây chỉ là tiện lợi cho người dùng; server vẫn tự kiểm tra (MAX_CONTENT_LENGTH).
+document.querySelectorAll("input[type=file][data-max-bytes]").forEach(function (input) {
+  input.addEventListener("change", function () {
+    const file = input.files[0];
+    if (file && file.size > Number(input.dataset.maxBytes)) {
+      window.alert("This file is larger than 5 MB. Please choose a smaller image.");
+      input.value = "";
+    }
+  });
+});

@@ -10,6 +10,7 @@
   const AXIS = "#c2c2c2";     // đường trục
   const SURFACE = "#ffffff";  // màu nền, dùng làm khe hở giữa các khối và viền quanh chấm
   const ACCENT = "#257de0";   // màu cho biểu đồ chỉ có một chuỗi số liệu
+  const DAY = 24 * 60 * 60 * 1000;  // một ngày tính bằng mili giây (trục thời gian dùng đơn vị này)
 
   Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   Chart.defaults.font.size = 12;
@@ -44,17 +45,47 @@
   }
 
   // Trục thời gian (trục x) không cần thư viện ngày tháng: giá trị là mili-giây, nhãn đổi lại thành ngày.
-  function timeAxis() {
+  // Vạch chia ở ngày 1 của tháng, cách đều 1/2/3/4/6/12 tháng sao cho có khoảng 6 vạch
+  function monthTicks(min, max) {
+    const months = (max - min) / (30.44 * DAY);
+    const step = [1, 2, 3, 4, 6, 12].find(function (s) { return months / s <= 6; }) || 12;
+    const first = new Date(min);
+    let month = first.getUTCMonth() + (first.getUTCDate() === 1 ? 0 : 1);
+    while (month % step !== 0) month++;              // vd. step 3 → Jan, Apr, Jul, Oct
+    const ticks = [];
+    for (let t = Date.UTC(first.getUTCFullYear(), month, 1); t <= max;
+         month += step, t = Date.UTC(first.getUTCFullYear(), month, 1)) {
+      ticks.push({ value: t });
+    }
+    return ticks;
+  }
+
+  // Trục thời gian: trục số (mili giây) vừa khít khoảng dữ liệu, không có nửa năm trống ở hai đầu
+  function timeAxis(xs) {
+    let min = Math.min.apply(null, xs);
+    let max = Math.max.apply(null, xs);
+    const pad = Math.max((max - min) * 0.02, 2 * DAY);  // chừa chỗ để chấm ở mép không bị cắt
+    min -= pad;
+    max += pad;
+    const short = max - min < 62 * DAY;                 // khoảng ngắn: nhãn ghi cả ngày
     return {
       type: "linear",
+      min: min,
+      max: max,
       grid: { display: false },
       border: { color: AXIS },
+      afterBuildTicks: function (scale) {
+        const ticks = monthTicks(min, max);
+        if (!short && ticks.length >= 2) scale.ticks = ticks;
+      },
       ticks: {
         color: INK_2,
         maxRotation: 0,
         maxTicksLimit: 6,
         callback: function (value) {
-          return new Date(value).toLocaleDateString("en", { month: "short", year: "numeric", timeZone: "UTC" });
+          return new Date(value).toLocaleDateString("en", short
+            ? { month: "short", day: "numeric", timeZone: "UTC" }
+            : { month: "short", year: "numeric", timeZone: "UTC" });
         },
       },
     };
@@ -142,7 +173,7 @@
       options: {
         interaction: { mode: "nearest", axis: "x", intersect: false },
         scales: {
-          x: timeAxis(),
+          x: timeAxis(data.map(function (p) { return p.x; })),
           y: Object.assign(valueAxis(yTitle), { beginAtZero: Boolean(chart.beginAtZero) }),
         },
         plugins: {

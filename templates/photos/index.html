@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% set active_page = "body" %}
+{% block title %}Progress photos{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Progress photos</h1>
+  <div class="head-actions">
+    <a href="{{ url_for('photos.compare') }}" role="button" class="secondary outline">Compare two photos</a>
+    <a href="{{ url_for('photos.upload') }}" role="button">+ Upload photo</a>
+  </div>
+</div>
+<p class="muted note-text">Photos are stored privately in the app's instance folder and are only shown to you after login.</p>
+
+{% for year, photos in groups.items() %}
+  <h2>{{ year }}</h2>
+  <div class="photo-grid">
+    {% for photo in photos %}
+      <figure>
+        <a href="{{ url_for('photos.edit', photo_id=photo.id) }}">
+          <img src="{{ url_for('photos.file', photo_id=photo.id) }}" alt="Progress photo from {{ photo.date }}" loading="lazy">
+        </a>
+        <figcaption><strong>{{ photo.date }}</strong>{% if photo.note %} · {{ photo.note }}{% endif %}</figcaption>
+      </figure>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>No photos yet. <a href="{{ url_for('photos.upload') }}">Upload your first progress photo</a>.</p>
+{% endfor %}
+{% endblock %}

@@ -235,14 +235,59 @@ def seed_workouts(conn, rng, today, exercise_ids, program_ids):
     return len(rows)
 
 
+def seed_profile(conn, today):
+    """Hồ sơ demo: cao 172 cm, nam, 23 tuổi, mục tiêu 3 buổi/tuần."""
+    conn.execute(
+        "UPDATE profile SET height_cm = 172, birth_year = ?, sex = 'male', weekly_session_target = 3 WHERE id = 1",
+        (today.year - 23,),
+    )
+
+
+# Cân nặng theo thời gian: (tỷ lệ quãng thời gian đã qua 0 → 1, cân nặng). Giảm mỡ rồi tăng cơ chậm.
+WEIGHT_CURVE = [(0.0, 72.4), (0.35, 68.6), (0.55, 68.9), (1.0, 70.6)]
+WAIST_CURVE = [(0.0, 84.5), (0.35, 79.8), (1.0, 80.6)]
+BODY_NOTES = ["Morning, fasted", "After a holiday weekend", "Felt bloated", "New scale"]
+
+
+def interpolate(curve, fraction):
+    """Nội suy tuyến tính trên đường cong dạng [(tỷ lệ, giá trị), ...]."""
+    for (f0, v0), (f1, v1) in zip(curve, curve[1:]):
+        if fraction <= f1:
+            return v0 + (v1 - v0) * (fraction - f0) / (f1 - f0)
+    return curve[-1][1]
+
+
+def seed_body_metrics(conn, rng, today):
+    """Cân mỗi Chủ nhật trong 2 năm gần nhất (104 lần); vòng eo đo 2 tuần một lần."""
+    last_sunday = today - timedelta(days=(today.weekday() + 1) % 7)
+    first = last_sunday - timedelta(weeks=103)
+    total_days = (last_sunday - first).days
+    rows = []
+    day = first
+    week = 0
+    while day <= last_sunday:
+        fraction = (day - first).days / total_days
+        weight = round(interpolate(WEIGHT_CURVE, fraction) + rng.gauss(0, 0.3), 1)
+        waist = round(interpolate(WAIST_CURVE, fraction) + rng.gauss(0, 0.3), 1) if week % 2 == 0 else None
+        note = rng.choice(BODY_NOTES) if rng.random() < 0.05 else None
+        rows.append((day.isoformat(), weight, waist, note))
+        day += timedelta(weeks=1)
+        week += 1
+    conn.executemany("INSERT INTO body_metrics (date, weight_kg, waist_cm, note) VALUES (?, ?, ?, ?)", rows)
+    return len(rows)
+
+
 def seed(conn, today):
     """Tạo toàn bộ dữ liệu demo trong database đã có cấu trúc; trả về dict thống kê để in ra."""
     rng = random.Random(42)
     exercise_ids = seed_exercises(conn)
     program_ids = seed_programs(conn, today, exercise_ids)
     workout_count = seed_workouts(conn, rng, today, exercise_ids, program_ids)
+    seed_profile(conn, today)
+    body_count = seed_body_metrics(conn, rng, today)
     conn.commit()
-    return {"exercises": len(exercise_ids), "programs": len(program_ids), "workouts": workout_count}
+    return {"exercises": len(exercise_ids), "programs": len(program_ids), "workouts": workout_count,
+            "body metric entries": body_count}
 
 
 def main():

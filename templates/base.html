@@ -31,6 +31,17 @@
           </details>
         </li>
         <li><a href="{{ url_for('programs.index') }}" {% if active_page == 'programs' %}aria-current="page"{% endif %}>Programs</a></li>
+        <li>
+          <details class="dropdown">
+            <summary {% if active_page in ('body', 'profile') %}aria-current="page"{% endif %}>Body</summary>
+            <ul dir="rtl">
+              <li><a href="{{ url_for('body.index') }}">Body metrics</a></li>
+              <li><a href="{{ url_for('photos.index') }}">Progress photos</a></li>
+              <li><a href="{{ url_for('photos.compare') }}">Compare photos</a></li>
+              <li><a href="{{ url_for('body.profile') }}">Profile</a></li>
+            </ul>
+          </details>
+        </li>
       </ul>
     </nav>
   </header>

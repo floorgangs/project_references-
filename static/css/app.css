@@ -183,3 +183,25 @@ article > header { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items
 .inline-choice { display: inline-flex; gap: .35rem; align-items: center; margin-right: 1.25rem; }
 .danger-zone { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: 1rem 0 2rem; }
 .danger-zone [role=button], .danger-zone button { margin: 0; }
+
+/* ---- Ảnh thể trạng ---- */
+.head-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.head-actions [role=button] { margin: 0; }
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.photo-grid figure, .compare-grid figure { margin: 0; }
+.photo-grid img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: var(--pico-border-radius);
+  background: #ebedf0;
+}
+.photo-grid figcaption { font-size: .85rem; padding-top: .25rem; }
+.photo-large img { width: 100%; border-radius: var(--pico-border-radius); }
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.compare-grid img { width: 100%; max-height: 70vh; object-fit: contain; background: #f4f4f4; border-radius: var(--pico-border-radius); }

@@ -10,7 +10,7 @@ from flask import Flask, render_template
 from flask_wtf.csrf import CSRFError, CSRFProtect
 
 import db
-from blueprints import dashboard, exercises, programs, workouts
+from blueprints import body, dashboard, exercises, photos, programs, workouts
 from constants import CATEGORIES
 
 csrf = CSRFProtect()
@@ -50,6 +50,7 @@ def create_app(test_config=None):
     if not app.config.get("SECRET_KEY"):
         app.config["SECRET_KEY"] = load_secret_key(app.instance_path)
 
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
     db.init_app(app)
     csrf.init_app(app)
 
@@ -57,6 +58,8 @@ def create_app(test_config=None):
     app.register_blueprint(workouts.bp)
     app.register_blueprint(exercises.bp)
     app.register_blueprint(programs.bp)
+    app.register_blueprint(body.bp)
+    app.register_blueprint(photos.bp)
 
     register_error_handlers(app)
     register_template_helpers(app)

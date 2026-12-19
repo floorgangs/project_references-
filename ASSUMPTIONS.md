@@ -314,6 +314,104 @@ File liên quan: `services/program_report.py`, `blueprints/programs.py`.
 
 ---
 
+## D. Hồ sơ và chỉ số cơ thể
+
+### D.1 Hồ sơ cá nhân
+
+- **Yêu cầu gốc:** "hồ sơ (chiều cao, năm sinh, giới tính, số buổi mục tiêu mỗi tuần)".
+- **Lựa chọn:** Trang `/profile` (menu *Body → Profile*), chỉ có một dòng dữ liệu. Chiều cao 50–250 cm, năm sinh từ 1900
+  đến năm nay, giới tính *Male / Female / Not set*, số buổi mục tiêu 1–7 (bắt buộc, mặc định 3). Ba ô đầu được để trống.
+- **Lý do:** Giới tính chỉ có hai lựa chọn vì bảng tham chiếu test thể lực (mục F) chia theo hai nhóm này. Để trống thì app
+  vẫn chạy, chỉ không xếp mức cho test thể lực.
+
+### D.2 Ghi chỉ số cơ thể
+
+- **Yêu cầu gốc:** "ghi cân nặng, vòng eo (CRUD)".
+- **Lựa chọn:** Cân nặng bắt buộc (20–400 kg), vòng eo **không bắt buộc** (30–300 cm), ghi chú tối đa 500 ký tự, ngày không được
+  ở tương lai. Nhận cả dấu phẩy thập phân (`70,5`). **Cho phép nhiều lần ghi trong cùng một ngày.**
+- **Lý do:** Nhiều người cân hằng tuần nhưng ít khi đo eo. Bắt nhập cả hai thì sẽ có số đo bịa. Không chặn trùng ngày vì có
+  người cân cả sáng lẫn tối.
+
+### D.3 BMI tính từ chiều cao hiện tại trong hồ sơ
+
+- **Yêu cầu gốc:** "tự tính BMI".
+- **Lựa chọn:** BMI = cân nặng ÷ (chiều cao tính bằng mét)², làm tròn 1 chữ số. Tính lúc hiển thị, **không lưu** vào database,
+  và luôn dùng chiều cao hiện tại trong hồ sơ. Chưa nhập chiều cao thì BMI hiện "—" kèm lời nhắc. **Chỉ hiện con số, không
+  hiện nhãn** kiểu "bình thường / thừa cân".
+- **Lý do:** Người trưởng thành gần như không đổi chiều cao, nên không cần lưu chiều cao theo từng lần cân. Không gắn nhãn vì
+  BMI không tách được cơ và mỡ: người tập nhiều cơ dễ bị xếp "thừa cân" sai. Hơn nữa đề bài không yêu cầu nhãn.
+- **File liên quan:** `services/body.py`.
+
+### D.4 Biểu đồ và bộ lọc năm
+
+- **Yêu cầu gốc:** "biểu đồ cân nặng/vòng eo theo thời gian, lọc theo năm".
+- **Lựa chọn:**
+  - **Hai biểu đồ riêng** (cân nặng, vòng eo), không gộp chung một biểu đồ hai trục.
+  - Mặc định *All years*. Chọn một năm thì cả 2 biểu đồ và bảng danh sách chỉ còn năm đó.
+  - Các thẻ "Latest" ở đầu trang luôn là số mới nhất, không phụ thuộc bộ lọc. "Latest waist" là **lần đo eo gần nhất**
+    (có thể khác ngày với lần cân gần nhất).
+  - Trục y không bắt đầu từ 0, để thấy rõ thay đổi nhỏ (cân nặng dao động vài kg).
+- **Lý do:** Cân nặng (kg) và vòng eo (cm) khác đơn vị. Gộp vào một biểu đồ hai trục thì độ dốc của hai đường phụ thuộc vào cách
+  chọn thang đo, rất dễ đọc sai.
+
+### D.5 Bảng tổng hợp theo năm
+
+- **Yêu cầu gốc:** "tổng hợp theo năm (trung bình, thấp nhất, cao nhất của cân nặng)".
+- **Lựa chọn:** Mỗi năm một dòng: số lần ghi, cân nặng trung bình / thấp nhất / cao nhất, thêm cột **vòng eo trung bình**.
+  Bảng luôn gồm mọi năm (không theo bộ lọc), năm mới nhất ở trên. Bấm vào năm để lọc.
+- **Lý do:** Bảng này dùng để so các năm với nhau, nên lọc còn một năm thì mất ý nghĩa.
+
+---
+
+## E. Ảnh thể trạng
+
+### E.1 Kiểm tra file: đuôi file trước, nội dung sau
+
+- **Yêu cầu gốc:** "Chỉ nhận jpg, png, webp. Kiểm tra nội dung file có thật sự là ảnh không… dùng Pillow nếu cài được trên
+  Python 3.14, nếu không thì kiểm tra magic bytes."
+- **Lựa chọn:**
+  1. Tên file phải có đuôi `.jpg`, `.jpeg`, `.png` hoặc `.webp`.
+  2. **Pillow 13.0.0 cài được trên Python 3.14**, nên app mở file bằng Pillow (`Image.open` rồi `verify()`) và chỉ nhận khi
+     định dạng thật là JPEG, PNG hoặc WEBP. Code kiểm tra magic bytes vẫn được giữ làm phương án dự phòng (chỉ chạy nếu
+     không import được Pillow), và có test riêng.
+  3. Đuôi file khi lưu **lấy theo nội dung thật**: file PNG đặt tên `.jpg` sẽ được lưu thành `.png`.
+- **Lý do:** Chỉ xem đuôi file thì một file `.php` đổi tên thành `.jpg` vẫn lọt. Chỉ xem vài byte đầu (magic bytes) thì
+  một file có 4 byte đầu giống JPEG rồi nối thêm mã khác vẫn lọt. Pillow phải đọc được cấu trúc ảnh nên chặt hơn.
+- **Lưu ý:** Khi upload lỗi, ngày và ghi chú được giữ lại, nhưng **phải chọn lại file** vì trình duyệt không cho trang web
+  điền sẵn ô chọn file.
+
+### E.2 Giới hạn 5 MB trả về trang lỗi 413, không phải flash trên form
+
+- **Yêu cầu gốc:** "Giới hạn 5 MB (`MAX_CONTENT_LENGTH`)."
+- **Lựa chọn:** `MAX_CONTENT_LENGTH = 5 MB` áp dụng cho **cả request** (file + các ô khác). Vượt quá thì Flask từ chối trước khi
+  vào route, app hiện trang lỗi 413 có link quay lại. Trang upload có thêm một đoạn JavaScript nhỏ báo ngay khi chọn file
+  quá 5 MB.
+- **Lý do:** Flask cắt request quá lớn trước khi code của route chạy, nên không render lại form với flash được. JavaScript
+  chỉ để tiện cho người dùng, việc kiểm tra thật vẫn ở server.
+
+### E.3 Lưu trữ, xem, sửa, xóa ảnh
+
+- **Lựa chọn:**
+  - File lưu ở `instance/uploads/<uuid4>.<đuôi>`, ví dụ `instance/uploads/3f2a…9c.png`. Tên gốc của file **không được dùng**.
+  - Ảnh chỉ xem được qua route `/photos/<id>/file` (dùng `send_from_directory`), route này cần đăng nhập như mọi trang khác.
+    Header `Cache-Control: private` để chỉ trình duyệt của bạn lưu đệm.
+  - Sửa ảnh = sửa ngày chụp và ghi chú. Muốn thay ảnh khác thì xóa rồi upload lại. Xóa ảnh thì xóa cả file trên đĩa.
+- **Hạn chế đã biết:**
+  - Không tạo ảnh thu nhỏ: thư viện ảnh tải ảnh gốc rồi thu nhỏ bằng CSS, nên sẽ chậm nếu có rất nhiều ảnh lớn.
+  - Ảnh **không bị chuyển mã lại**, nên thông tin EXIF trong file (có thể gồm vị trí GPS nếu chụp bằng điện thoại) vẫn còn
+    nguyên. Ảnh chỉ bạn xem được nên rủi ro thấp, nhưng nếu muốn chia sẻ file ra ngoài thì nên xóa EXIF trước.
+
+### E.4 So sánh 2 ảnh
+
+- **Yêu cầu gốc:** "so sánh 2 ảnh cạnh nhau, kèm ngày và cân nặng gần nhất".
+- **Lựa chọn:** Trang `/photos/compare` có 2 ô chọn ảnh, **mặc định ảnh cũ nhất bên trái, mới nhất bên phải**. Dưới mỗi ảnh
+  là ngày chụp và **lần cân gần ngày chụp nhất, trước hoặc sau đều được**, kèm số ngày chênh lệch. Hai lần cân cách đều thì lấy
+  lần trước. Không giới hạn khoảng cách, nhưng luôn ghi rõ "N days apart" để bạn tự đánh giá.
+- **Lý do:** Ít khi cân đúng ngày chụp ảnh. Ghi số ngày chênh lệch thì không ai hiểu nhầm đó là cân nặng đúng ngày hôm đó.
+- **File liên quan:** `services/body.py` (`nearest_metric`).
+
+---
+
 ## I. Dữ liệu
 
 ### I.1 File CSV xuất ra
@@ -335,7 +433,7 @@ File liên quan: `services/program_report.py`, `blueprints/programs.py`.
 
 ## Dữ liệu demo (mục 4)
 
-### D.1 Cách `seed_demo.py` chạy
+### 4.1 Cách `seed_demo.py` chạy
 
 - **Lựa chọn:**
   - Nếu database đã có dữ liệu (bản ghi tập, program, cân nặng, kết quả test hoặc ảnh), script **từ chối chạy**.
@@ -348,6 +446,18 @@ File liên quan: `services/program_report.py`, `blueprints/programs.py`.
     không tiến bộ) và *Push Strength* (đang chạy, bắt đầu 3 tuần trước).
 - **Lý do:** Không vô tình trộn dữ liệu giả vào dữ liệu thật. Chạy lại cho cùng kết quả thì dễ đối chiếu.
 
+### 4.2 Hồ sơ và chỉ số cơ thể demo
+
+- **Yêu cầu gốc:** "2 năm cân nặng mỗi tuần", "không có ảnh".
+- **Lựa chọn:**
+  - Hồ sơ: cao 172 cm, nam, 23 tuổi (năm sinh = năm nay − 23), mục tiêu 3 buổi/tuần.
+  - **104 lần cân**, mỗi Chủ nhật trong 2 năm gần nhất, tính lùi từ hôm nay. Vòng eo đo 2 tuần một lần.
+  - Cân nặng đi theo một đường cong dựng sẵn: giảm từ khoảng 72,4 xuống 68,6 kg trong 8 tháng đầu, rồi tăng chậm lên khoảng
+    70,6 kg, cộng nhiễu ngẫu nhiên khoảng ±0,3 kg mỗi lần cân. Khoảng 5% lần cân có ghi chú.
+  - Không tạo ảnh, đúng như đề bài.
+- **Lý do:** Biểu đồ có hình dạng dễ nhận ra (giảm rồi tăng), và năm nào cũng có dữ liệu để thử bộ lọc năm và bảng tổng hợp.
+  Đây là số liệu giả, không mô phỏng một người thật nào.
+
 ---
 
-<!-- Các mục B → H được bổ sung ở các giai đoạn sau. -->
+<!-- Các mục F → H được bổ sung ở các giai đoạn sau. -->

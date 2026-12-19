@@ -3,9 +3,11 @@
 Test tự duyệt app.url_map, nên thêm route mới mà quên khai báo id mẫu ở ids_for_url()
 thì test sẽ báo lỗi KeyError, nhắc mình cập nhật.
 """
+import io
 from datetime import date
 
 from flask import url_for
+from PIL import Image
 
 import db
 import seed_demo
@@ -26,12 +28,26 @@ def ids_for_url(conn):
         "exercise_id": first("SELECT MIN(id) FROM exercises"),
         "program_id": program_id,
         "item_id": first("SELECT MIN(id) FROM program_exercises WHERE program_id = ?", (program_id,)),
+        "metric_id": first("SELECT MIN(id) FROM body_metrics"),
+        "photo_id": first("SELECT MIN(id) FROM photos"),
     }
+
+
+def upload_two_photos(client):
+    """Dữ liệu demo không có ảnh, nên upload 2 ảnh thật để trang ảnh và trang so sánh có nội dung."""
+    for name in ("front.png", "side.png"):
+        buffer = io.BytesIO()
+        Image.new("RGB", (6, 8), (90, 90, 90)).save(buffer, format="PNG")
+        buffer.seek(0)
+        response = client.post("/photos/upload", data={"date": date.today().isoformat(), "photo": (buffer, name)},
+                               content_type="multipart/form-data")
+        assert response.status_code == 302
 
 
 def test_every_get_page_returns_200(app, client):
     conn = db.connect(app.config["DATABASE"])
     seed_demo.seed(conn, date.today())
+    upload_two_photos(client)
     ids = ids_for_url(conn)
     conn.close()
 

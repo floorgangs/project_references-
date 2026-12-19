@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% set active_page = "body" %}
+{% block title %}Compare photos{% endblock %}
+
+{% block content %}
+<h1>Compare photos</h1>
+
+{% if not sides %}
+  <p>You need at least two photos to compare. <a href="{{ url_for('photos.upload') }}">Upload a photo</a>.</p>
+{% else %}
+<form method="get" action="{{ url_for('photos.compare') }}" class="filter-row">
+  <label>Left photo
+    <select name="a">
+      {% for p in photos %}
+        <option value="{{ p.id }}" {% if p.id == a_id %}selected{% endif %}>{{ p.date }}{% if p.note %} · {{ p.note }}{% endif %}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Right photo
+    <select name="b">
+      {% for p in photos %}
+        <option value="{{ p.id }}" {% if p.id == b_id %}selected{% endif %}>{{ p.date }}{% if p.note %} · {{ p.note }}{% endif %}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <div class="filter-buttons"><button type="submit">Compare</button></div>
+</form>
+
+<div class="compare-grid">
+  {% for side in sides %}
+    <figure>
+      <img src="{{ url_for('photos.file', photo_id=side.photo.id) }}" alt="Progress photo from {{ side.photo.date }}">
+      <figcaption>
+        <strong>{{ side.photo.date }}</strong>{% if side.photo.note %} · {{ side.photo.note }}{% endif %}<br>
+        {% if side.weight %}
+          Weight: <strong>{{ "%.1f"|format(side.weight[1]) }} kg</strong>
+          <span class="muted">(recorded {{ side.weight[0] }}{% if side.weight[2] %}, {{ side.weight[2] }} day{{ "" if side.weight[2] == 1 else "s" }} apart{% else %}, same day{% endif %})</span>
+        {% else %}
+          <span class="muted">No weight recorded yet.</span>
+        {% endif %}
+      </figcaption>
+    </figure>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% set active_page = "body" %}
+{% block title %}Upload photo{% endblock %}
+
+{% block content %}
+<h1>Upload a progress photo</h1>
+
+{# enctype multipart/form-data: bắt buộc để gửi file lên server #}
+<form method="post" enctype="multipart/form-data" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Image file
+    <input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+           data-max-bytes="{{ config.MAX_CONTENT_LENGTH }}">
+    <small>JPG, PNG or WEBP, up to 5 MB. The file content is checked, not just its name.</small>
+  </label>
+  <div class="grid">
+    <label>Date taken
+      <input type="date" name="date" max="{{ today_iso }}" value="{{ form.get('date') or '' }}">
+    </label>
+    <label>Note
+      <input type="text" name="note" maxlength="500" value="{{ form.get('note') or '' }}">
+    </label>
+  </div>
+  <div class="form-actions">
+    <button type="submit">Upload</button>
+    <a href="{{ url_for('photos.index') }}" class="secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}
