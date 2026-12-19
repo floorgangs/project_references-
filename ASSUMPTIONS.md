@@ -11,6 +11,26 @@ Mỗi mục gồm 4 phần:
 Mục nào ảnh hưởng đến con số hiển thị trên màn hình (streak, tỷ lệ tuân thủ, mức xếp loại…) thì
 có ghi thêm **file liên quan**, để bạn sửa đúng chỗ nếu muốn đổi.
 
+## 5 điểm nên xem lại trước tiên
+
+Nếu ít thời gian, hãy đọc 5 mục này trước. Đây là những chỗ mình đoán dễ khác ý bạn nhất,
+và đổi lại thì con số hiện trên màn hình cũng đổi.
+
+1. **F.1: mọi ngưỡng xếp loại thể lực đều là số tạm.** Mình không tìm được nguồn đã kiểm chứng cho ngưỡng theo tuổi và giới,
+   nên cả 224 dòng trong `data/standards.csv` đều ghi `PLACEHOLDER - needs verification`, và trang *Fitness tests* luôn hiện
+   banner cảnh báo. Các mức xếp loại hiện giờ **không có ý nghĩa** cho tới khi bạn thay bằng số có nguồn.
+2. **C.2: tỷ lệ tuân thủ chỉ đếm những buổi có gắn program.** Tập đúng lịch mà quên chọn program thì buổi đó không được tính.
+   "Dự kiến đến hôm nay" được chia theo số ngày đã qua nên có thể là số lẻ, và tỷ lệ có thể vượt 100%.
+3. **C.3: mốc test đầu và cuối được tính riêng cho từng bài**, không lấy một ngày test chung cho cả program.
+   Báo cáo chỉ so sánh các bài có trong kế hoạch của program.
+4. **C.4: program đã qua ngày kết thúc thì xem được báo cáo, nhưng chỉ vào bảng so sánh sau khi bạn bấm *Finish* hoặc lưu
+   phần tự đánh giá.** Trước đó nó vẫn nằm trong nhóm đang chạy, với trạng thái "Ended, review pending".
+5. **B.5: streak tính theo tuần.** Tuần hiện tại chưa đủ buổi thì không làm đứt streak. Mọi tuần, kể cả tuần cũ, đều được so
+   với số buổi mục tiêu *hiện tại* trong hồ sơ, nên đổi mục tiêu thì streak của các tuần cũ cũng đổi theo.
+
+Sau 5 mục này, nên xem tiếp B.3 (ngưỡng màu của heatmap) và 1.2 (danh sách bài test và thang kỹ năng do `init_db.py` tạo,
+không phải do `seed_demo.py`).
+
 ---
 
 ## 0. Chung
@@ -618,3 +638,34 @@ File liên quan: `services/program_report.py`, `blueprints/programs.py`.
 
 ---
 
+## Kiểm thử (mục 5)
+
+### 5.1 Smoke test: `/login` và `/setup` trả về 302, không phải 200
+
+- **Yêu cầu gốc:** "smoke test: đăng nhập bằng test client, rồi GET mọi trang, tất cả đều phải trả về 200."
+- **Cách hiểu:** Khi đã đăng nhập, `/login` chuyển về dashboard (không cần hiện form nữa), còn `/setup` đã bị khóa vì
+  mật khẩu đã được đặt. Hai route này vì vậy trả về 302 chứ không phải 200. "Mọi trang" gồm cả các trang cần id
+  (sửa bản ghi, chi tiết program, xem ảnh…).
+- **Lựa chọn:** `tests/test_smoke.py` duyệt **mọi** route GET lấy tự động từ `app.url_map`, nên route thêm sau này cũng được
+  kiểm tra. Trước đó test nạp dữ liệu demo, đăng nhập qua form `/login` thật, và upload 2 ảnh để trang nào cũng có id thật.
+  Mọi route phải trả về 200, **trừ** `/login` và `/setup` phải trả về 302 (biến `EXPECTED_REDIRECTS`). Cuối test có thêm
+  kiểm tra "đã duyệt ít nhất 30 route", để test không pass nhầm khi danh sách route rỗng.
+- **Lý do:** Muốn hai trang này trả về 200 thì phải bỏ việc chuyển hướng khi đã đăng nhập, hoặc mở lại trang setup. Mở lại
+  trang setup là lỗ hổng: ai vào được trang đó cũng đặt lại được mật khẩu.
+
+### 5.2 Phần lớn test tắt CSRF, riêng test CSRF bật nó lên
+
+- **Yêu cầu gốc:** "POST không có CSRF token bị từ chối."
+- **Lựa chọn:** App trong test mặc định tắt CSRF (`WTF_CSRF_ENABLED = False`) để code gửi form ngắn gọn.
+  `test_post_without_csrf_token_is_rejected` (`tests/test_security.py`) tạo một app **bật** CSRF như khi chạy thật và kiểm tra:
+  thiếu token → 400, token giả → 400 và không có gì được lưu, đăng xuất không có token → 400, token đúng → thành công.
+  Mật khẩu trong test được hash bằng `pbkdf2:sha256` với ít vòng lặp để test chạy nhanh. App thật vẫn dùng thuật toán mặc định
+  của Werkzeug (scrypt).
+- **Lý do:** Đây là cách test Flask-WTF phổ biến. Điều quan trọng là test CSRF chạy trên đúng cấu hình như khi dùng thật.
+
+### 5.3 File "`.php` đổi tên thành `.jpg`" trong test là một đoạn PHP vô hại
+
+- **Yêu cầu gốc:** "upload từ chối file `.php` đổi tên thành `.jpg`."
+- **Lựa chọn:** Nội dung file là `<?php echo "hello from php"; ?>`, không phải webshell.
+- **Lý do:** Bản đầu tiên dùng một chuỗi giống webshell thật và bị Windows Defender chặn ghi file (nhận nhầm là mã độc).
+  Test chỉ cần một file có đuôi `.jpg` mà nội dung không phải ảnh, nên đoạn PHP vô hại kiểm tra đúng điều cần kiểm tra.

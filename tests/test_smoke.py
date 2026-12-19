@@ -1,4 +1,5 @@
-"""Smoke test: nạp dữ liệu demo, đăng nhập qua trang /login, rồi GET mọi route nhận GET; tất cả phải trả về 200.
+"""Smoke test: nạp dữ liệu demo, đăng nhập qua trang /login, rồi GET mọi route nhận GET; tất cả phải trả về 200,
+trừ /login và /setup trả về 302 vì đã đăng nhập (xem ASSUMPTIONS.md, mục 5.1).
 
 Test tự duyệt app.url_map, nên thêm route mới mà quên khai báo id mẫu ở ids_for_url()
 thì test sẽ báo lỗi KeyError, nhắc mình cập nhật.

@@ -84,14 +84,17 @@ def register_error_handlers(app):
 
     @app.errorhandler(404)
     def not_found(error):
+        # id hoặc đường dẫn không tồn tại.
         return render_template("errors/404.html"), 404
 
     @app.errorhandler(413)
     def too_large(error):
+        # Request lớn hơn MAX_CONTENT_LENGTH (5 MB), ví dụ upload ảnh quá lớn.
         return render_template("errors/413.html"), 413
 
     @app.errorhandler(CSRFError)
     def csrf_failed(error):
+        # Form POST thiếu token CSRF hoặc token sai / hết hạn: không lưu gì cả.
         return render_template("errors/csrf.html", reason=error.description), 400
 
 
@@ -123,6 +126,7 @@ def register_template_helpers(app):
 
     @app.context_processor
     def inject_globals():
+        # Biến dùng được trong mọi template: ngày hôm nay (giới hạn ô chọn ngày) và danh sách nhóm bài.
         return {"today_iso": date.today().isoformat(), "CATEGORIES": CATEGORIES}
 
 

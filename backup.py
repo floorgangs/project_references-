@@ -31,6 +31,7 @@ def backup_database(source_path, backup_dir, now=None):
 
 
 def main():
+    """Chạy từ dòng lệnh: sao lưu instance/calilog.db vào thư mục backups/."""
     if not os.path.exists(db.DEFAULT_DB_PATH):
         print(f"No database found at {db.DEFAULT_DB_PATH}. Run init_db.py first.")
         sys.exit(1)

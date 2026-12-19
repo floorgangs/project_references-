@@ -126,6 +126,7 @@ def render_result_form(form, title, status=200):
 
 
 def flash_errors(errors):
+    """Hiện từng lỗi kiểm tra dữ liệu thành một flash message."""
     for message in errors:
         flash(message, "error")
 

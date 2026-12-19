@@ -12,6 +12,7 @@ import db
 
 
 def main():
+    """Chạy từ dòng lệnh: tạo database mới; đã có database thì từ chối, trừ khi thêm --force."""
     parser = argparse.ArgumentParser(description="Create a new, empty CaliLog database.")
     parser.add_argument("--force", action="store_true",
                         help="delete the existing database first (ALL data is lost)")

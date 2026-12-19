@@ -361,6 +361,7 @@ def seed(conn, today):
 
 
 def main():
+    """Chạy từ dòng lệnh: thêm dữ liệu demo; database đã có dữ liệu thì từ chối, trừ khi thêm --force."""
     parser = argparse.ArgumentParser(description="Fill the CaliLog database with demo data.")
     parser.add_argument("--force", action="store_true",
                         help="delete the existing database first (ALL data is lost)")

@@ -5,7 +5,7 @@
 
 ## Trạng thái
 
-- Giai đoạn hiện tại: **8, kiểm thử + tài liệu** (giai đoạn 0–7 đã xong)
+- Giai đoạn hiện tại: **đã xong cả 8 giai đoạn** (0–8). Còn lại chỉ là việc bạn xem và chỉnh theo ý mình.
 - Lần cập nhật gần nhất: 2026-12-19
 
 ## Quy ước chung
@@ -55,7 +55,7 @@
   - Test: CSRF, SQL injection, bắt buộc đăng nhập
 - [x] **7. Thang kỹ năng (tùy chọn)**
   - Blueprint `skills`: Front lever, Planche, Handstand, Muscle-up; đánh dấu bậc đã đạt
-- [ ] **8. Kiểm thử + tài liệu**
+- [x] **8. Kiểm thử + tài liệu**
   - Rà lại `seed_demo.py`, `backup.py`
   - Smoke test (đăng nhập rồi GET mọi trang), chạy toàn bộ test
   - `README.md`, `REQUIREMENTS_CHECKLIST.md`, hoàn thiện `ASSUMPTIONS.md`
@@ -88,3 +88,7 @@
   `/login?next=…`, sai mật khẩu → 400, `demo` → vào được, đăng xuất không token → 400.
 - **GĐ 7:** thang kỹ năng (`/skills/`): đánh dấu / sửa ngày / bỏ đánh dấu từng bậc (POST), bậc hiện tại = bậc cao nhất đã đạt,
   seed 6 bậc. 168 test qua. Chụp màn hình (server tạm có tự đăng nhập, chỉ trong scratchpad); thu gọn form các bậc chưa tới.
+- **GĐ 8:** rà chú thích (mỗi route và hàm tính toán đều có docstring ngắn), thêm `tests/test_backup.py`,
+  `tests/test_weekly_volume.py`, smoke test duyệt mọi route GET sau khi đăng nhập. Viết `README.md`,
+  `REQUIREMENTS_CHECKLIST.md` (đối chiếu tên test và nhãn giao diện với code), hoàn thiện `ASSUMPTIONS.md`
+  (5 điểm nên xem lại, mục kiểm thử). 172 test qua.
