@@ -8,3 +8,27 @@
   <button type="submit" class="secondary outline">{{ label }}</button>
 </form>
 {% endmacro %}
+
+{# Trang test thể lực: banner khi có dùng ngưỡng tạm (PLACEHOLDER), và dòng ghi chú luôn hiện. #}
+{% macro standards_notice(show_banner) %}
+{% if show_banner %}
+<div class="flash flash-warning" role="alert">
+  <strong>⚠ Reference values not verified.</strong>
+  Some levels on this page use placeholder thresholds from <code>data/standards.csv</code>
+  (source: <em>PLACEHOLDER - needs verification</em>). Replace them with values from a real, cited source
+  before relying on these levels.
+</div>
+{% endif %}
+<p class="disclaimer">For reference only. Levels are not medical advice.</p>
+{% endmacro %}
+
+{# Nhãn mức xếp loại; màu đậm dần theo mức, chữ luôn ghi rõ tên mức. #}
+{% macro level_badge(evaluation) %}
+{% if evaluation and evaluation.level %}
+<span class="level level-{{ evaluation.level_index }}">{{ evaluation.level }}</span>
+{% elif evaluation %}
+<span class="muted small-text">{{ evaluation.reason }}</span>
+{% else %}
+<span class="muted">—</span>
+{% endif %}
+{% endmacro %}

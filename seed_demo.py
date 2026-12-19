@@ -277,6 +277,35 @@ def seed_body_metrics(conn, rng, today):
     return len(rows)
 
 
+# Kết quả test thể lực: 3 đợt test vào thứ Bảy của tuần 1, 17 và 33 (tính từ ngày bắt đầu dữ liệu demo).
+# Số liệu khớp với mức năng lực ở CAPACITY; None = đợt đó không làm bài này.
+BENCHMARK_WEEKS = [1, 17, 33]
+BENCHMARK_RESULTS = {
+    "Max push-ups": [18, 27, 32],
+    "Max pull-ups": [6, 10, 12],
+    "Plank hold": [55, 82, 110],
+    "Cooper 12-minute run": [2150, None, 2380],
+    "Sit-and-reach": [-8, -4, -1],
+    "Deep squat hold": [35, 75, 115],
+    "Knee-to-wall ankle mobility": [7, 8, 9.5],
+}
+BENCHMARK_NOTES = {("Cooper 12-minute run", 1): "Windy day on the track"}
+
+
+def seed_benchmarks(conn, today):
+    """Ba đợt test thể lực; bài tiến bộ nhiều, bài gần như đứng yên."""
+    test_ids = {name: test_id for test_id, name in conn.execute("SELECT id, name FROM benchmark_tests")}
+    start = demo_start(today)
+    rows = []
+    for name, values in BENCHMARK_RESULTS.items():
+        for week, value in zip(BENCHMARK_WEEKS, values):
+            if value is not None:
+                day = start + timedelta(weeks=week, days=5)  # thứ Bảy
+                rows.append((test_ids[name], day.isoformat(), value, BENCHMARK_NOTES.get((name, week))))
+    conn.executemany("INSERT INTO benchmark_results (test_id, date, value, note) VALUES (?, ?, ?, ?)", rows)
+    return len(rows)
+
+
 def seed(conn, today):
     """Tạo toàn bộ dữ liệu demo trong database đã có cấu trúc; trả về dict thống kê để in ra."""
     rng = random.Random(42)
@@ -285,9 +314,10 @@ def seed(conn, today):
     workout_count = seed_workouts(conn, rng, today, exercise_ids, program_ids)
     seed_profile(conn, today)
     body_count = seed_body_metrics(conn, rng, today)
+    benchmark_count = seed_benchmarks(conn, today)
     conn.commit()
     return {"exercises": len(exercise_ids), "programs": len(program_ids), "workouts": workout_count,
-            "body metric entries": body_count}
+            "body metric entries": body_count, "fitness test results": benchmark_count}
 
 
 def main():

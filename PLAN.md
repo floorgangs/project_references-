@@ -5,7 +5,7 @@
 
 ## Trạng thái
 
-- Giai đoạn hiện tại: **5, test thể lực** (giai đoạn 0–4 đã xong)
+- Giai đoạn hiện tại: **6, đăng nhập + bảo mật** (giai đoạn 0–5 đã xong)
 - Lần cập nhật gần nhất: 2026-12-19
 
 ## Quy ước chung
@@ -45,7 +45,7 @@
   - Blueprint `body`: hồ sơ, CRUD chỉ số, BMI, biểu đồ, bảng tổng hợp theo năm
   - Blueprint `photos`: upload (Pillow kiểm tra nội dung), lưu ngoài `static/`, thư viện theo năm, trang so sánh
   - Test: upload (.exe, .php đổi đuôi, > 5 MB)
-- [ ] **5. Test thể lực**
+- [x] **5. Test thể lực**
   - `data/standards.csv` (ngưỡng tạm, có ghi nguồn), `services/standards.py`
   - Blueprint `benchmarks`: ghi kết quả, tổng quan, xếp mức, biểu đồ lịch sử, radar, banner cảnh báo
   - Test: xếp mức theo bảng chuẩn
@@ -78,3 +78,7 @@
   106 test qua. Chạy thử server thật: upload có token → 302, thiếu token → 400, `.exe` → 400, 6 MB → 413.
   **Lưu ý:** không viết chuỗi giống webshell PHP thật vào file test, Windows Defender sẽ chặn ghi file
   (đã gặp, đổi sang đoạn PHP vô hại chỉ có `echo`).
+- **GĐ 5:** test thể lực: `data/standards.csv` (224 dòng, **tất cả PLACEHOLDER**), `services/standards.py` (xếp 5 mức theo
+  giới + tuổi năm làm test), tổng quan (mới nhất, mức, mức kế tiếp, radar), trang từng bài (cách làm, lịch sử, bảng ngưỡng),
+  CRUD kết quả, banner "Reference values not verified" + dòng "not medical advice". Seed 20 kết quả. 141 test qua.
+  Chạy thử server: các trang 200, id lạ 404, POST thiếu token 400. Đã chụp màn hình tổng quan và trang chi tiết.

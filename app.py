@@ -10,8 +10,9 @@ from flask import Flask, render_template
 from flask_wtf.csrf import CSRFError, CSRFProtect
 
 import db
-from blueprints import body, dashboard, exercises, photos, programs, workouts
+from blueprints import benchmarks, body, dashboard, exercises, photos, programs, workouts
 from constants import CATEGORIES
+from services.standards import is_placeholder
 
 csrf = CSRFProtect()
 
@@ -60,6 +61,7 @@ def create_app(test_config=None):
     app.register_blueprint(programs.bp)
     app.register_blueprint(body.bp)
     app.register_blueprint(photos.bp)
+    app.register_blueprint(benchmarks.bp)
 
     register_error_handlers(app)
     register_template_helpers(app)
@@ -99,6 +101,14 @@ def register_template_helpers(app):
     def signed(value, suffix=""):
         # Hiện số kèm dấu: 4 → "+4", -2.5 → "-2.5", 66.7 → "+66.7%" (với suffix="%").
         return "—" if value is None else f"{value:+g}{suffix}"
+
+    @app.template_filter("num")
+    def num(value):
+        # Số gọn: 26.0 → "26", 9.5 → "9.5", None → "—".
+        return "—" if value is None else f"{value:g}"
+
+    # Nguồn ngưỡng là PLACEHOLDER (chưa kiểm chứng)?
+    app.add_template_filter(is_placeholder, "is_placeholder")
 
     @app.context_processor
     def inject_globals():

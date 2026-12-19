@@ -412,6 +412,85 @@ File liên quan: `services/program_report.py`, `blueprints/programs.py`.
 
 ---
 
+## F. Test thể lực
+
+### F.1 ⚠ Mọi ngưỡng trong `data/standards.csv` đều là số tạm (PLACEHOLDER)
+
+- **Yêu cầu gốc:** "Không được bịa số liệu rồi trình bày như sự thật. Nếu không chắc một ngưỡng có nguồn thật, điền giá trị
+  tạm và ghi `source = PLACEHOLDER - needs verification`."
+- **Cách hiểu:** Mình chỉ được ghi một nguồn thật khi chắc chắn con số khớp với nguồn đó. Ở đây mình **không chắc với bất kỳ
+  ngưỡng nào**, vì:
+  1. Thang 5 mức của đề bài (Below average / Average / Good / Athlete / Elite) không trùng với thang trong các bảng chuẩn
+     thường gặp (các bảng đó có tên mức và số mức khác), nên không chép thẳng được.
+  2. Cách đo khác nhau: ví dụ sit-and-reach ở app này lấy mũi chân làm mốc 0, còn nhiều bảng chuẩn dùng hộp đo có mốc khác,
+     nên con số không so trực tiếp được.
+  3. Deep squat hold và knee-to-wall không có bảng chuẩn theo tuổi và giới tính mà mình biết chắc.
+  4. Mình không thể mở sách hay bài báo gốc để đối chiếu từng con số.
+- **Lựa chọn:** Cả **224 dòng** (7 bài × 2 giới × 4 nhóm tuổi × 4 mức) đều do mình **tự đặt** cho app chạy được và cho dữ liệu
+  demo trông hợp lý, và **dòng nào cũng ghi** `PLACEHOLDER - needs verification`. Vì vậy hễ trang test thể lực hiện mức xếp loại
+  hoặc bảng ngưỡng là có banner **"Reference values not verified"** (xem F.4). Cho tới khi thay bằng số có nguồn thật, đừng dựa vào bất kỳ mức xếp loại nào.
+- **Cách thay bằng số thật:** sửa `min_value` của dòng đó, và ghi nguồn cụ thể vào cột `source` (tên sách hoặc bài báo, lần xuất
+  bản, số bảng). Khi mọi ngưỡng dùng trên một trang đều có nguồn thật thì banner trên trang đó tự biến mất. Một vài nơi nên tìm
+  (mình **chưa kiểm chứng** con số nào ở đó): bộ *ACSM's Guidelines for Exercise Testing and Prescription* (có bảng chuẩn hít đất,
+  sit-and-reach theo tuổi và giới), các bảng chuẩn của test Cooper 12 phút, tài liệu vật lý trị liệu về test knee-to-wall.
+- **File liên quan:** `data/standards.csv`, `services/standards.py`.
+
+### F.2 Cách đọc ngưỡng
+
+- **Yêu cầu gốc:** CSV có các cột `test, sex, age_min, age_max, level, min_value, source`.
+- **Lựa chọn:**
+  - Mỗi nhóm (bài test, giới, khoảng tuổi) có 4 dòng cho **Average, Good, Athlete, Elite**. **Below average không có dòng riêng**:
+    dưới ngưỡng Average là Below average.
+  - `min_value` là ngưỡng để **đạt** mức đó: kết quả ≥ ngưỡng (**đúng bằng ngưỡng cũng tính là đạt**). Cột `higher_is_better`
+    trong bảng `benchmark_tests` đã sẵn cho bài "càng thấp càng tốt" (ví dụ chạy tính giờ: kết quả ≤ ngưỡng), nhưng cả 7 bài hiện
+    tại đều là càng cao càng tốt.
+  - Cột `test` khớp với **tên** bài test trong database (`benchmark_tests.name` là UNIQUE).
+  - App đọc lại file CSV ở mỗi request, nên sửa file xong chỉ cần tải lại trang. File sai định dạng thì báo lỗi kèm số dòng.
+- **Lý do:** Chỉ cần 4 ngưỡng là chia được 5 mức. Một dòng "Below average = 0" sẽ thừa, lại vô nghĩa với bài có kết quả âm
+  (sit-and-reach).
+
+### F.3 Tuổi, giới tính và nhóm tuổi
+
+- **Yêu cầu gốc:** "tuổi tính từ năm sinh".
+- **Lựa chọn:**
+  - Tuổi = **năm làm test − năm sinh**. Mỗi kết quả được xếp theo tuổi của bạn **trong năm làm test đó**, không theo tuổi hôm nay.
+  - Nhóm tuổi: 18–29, 30–39, 40–49, 50–99 (cũng là lựa chọn tạm).
+  - Chưa nhập giới tính hoặc năm sinh, hoặc dưới 18 tuổi: **không xếp mức**, trang ghi rõ lý do.
+- **Lý do:** Không có ngày sinh nên không tính được tuổi chính xác (có thể lệch 1 tuổi trước sinh nhật). Xếp theo tuổi lúc làm test
+  thì kết quả cũ không bị đổi mức chỉ vì bạn sang nhóm tuổi mới.
+
+### F.4 Banner cảnh báo và dòng ghi chú
+
+- **Yêu cầu gốc:** "Khi trang có dùng bất kỳ ngưỡng tạm nào, phải hiện banner cảnh báo 'Reference values not verified'. Luôn có
+  dòng ghi chú rằng đây chỉ để tham khảo, không phải tư vấn y tế."
+- **Lựa chọn:**
+  - "Dùng ngưỡng" = có ít nhất một mức được tính từ ngưỡng đó, **hoặc** ngưỡng đó hiện trong bảng "Reference values". Ngưỡng tạm =
+    cột `source` bắt đầu bằng `PLACEHOLDER` **hoặc để trống** (không ghi nguồn cũng coi là chưa kiểm chứng).
+  - Dòng ghi chú "For reference only. Levels are not medical advice." **luôn hiện** trên trang tổng quan và trang từng bài test,
+    kể cả khi chưa có kết quả nào.
+  - Chưa có mức nào được tính (chưa có kết quả, hoặc hồ sơ thiếu giới tính / năm sinh) thì **không có banner**, vì trang không dùng
+    ngưỡng nào.
+
+### F.5 Biểu đồ radar dùng mức, không dùng số đo
+
+- **Yêu cầu gốc:** "biểu đồ radar".
+- **Lựa chọn:** Mỗi trục là một bài test. Giá trị là **mức** của kết quả mới nhất (vòng 1 = Below average ở trong cùng, vòng 5 = Elite
+  ở ngoài cùng). Bài chưa có mức thì bỏ qua. Tên các vòng ghi ở chú giải ngay dưới biểu đồ, bảng phía trên chứa cùng dữ liệu.
+- **Lý do:** 7 bài khác đơn vị (lần, giây, mét, cm), vẽ số đo thô lên cùng một radar thì vô nghĩa. Lưu ý: vì mức dựa trên ngưỡng
+  tạm, hình dạng radar cũng chỉ là tạm.
+
+### F.6 Ghi kết quả
+
+- **Lựa chọn:**
+  - Danh sách 7 bài test là **cố định** (tạo bởi `init_db.py`), giao diện không có chỗ thêm hay xóa bài test.
+  - Mỗi kết quả là một con số theo đơn vị của bài. Giới hạn: lần 0–1000, giây 0–7200, mét 0–6000, cm từ −50 đến 100.
+    **Cho phép 0** (ví dụ chưa kéo được cái xà nào), nhận dấu phẩy thập phân, cho phép nhiều kết quả trong một ngày.
+  - "Kết quả mới nhất" = ngày mới nhất. Cùng ngày thì lấy kết quả ghi sau.
+  - Trang từng bài test có cách làm (protocol), biểu đồ lịch sử, bảng ngưỡng cho nhóm của bạn, và danh sách kết quả kèm mức.
+- **Lý do:** Đề bài chỉ yêu cầu 7 bài có sẵn. Cho thêm bài thì phải có giao diện nhập ngưỡng, quá phạm vi prototype.
+
+---
+
 ## I. Dữ liệu
 
 ### I.1 File CSV xuất ra
@@ -458,6 +537,14 @@ File liên quan: `services/program_report.py`, `blueprints/programs.py`.
 - **Lý do:** Biểu đồ có hình dạng dễ nhận ra (giảm rồi tăng), và năm nào cũng có dữ liệu để thử bộ lọc năm và bảng tổng hợp.
   Đây là số liệu giả, không mô phỏng một người thật nào.
 
+### 4.3 Kết quả test thể lực demo
+
+- **Yêu cầu gốc:** "vài kết quả test thể lực".
+- **Lựa chọn:** 20 kết quả trong **3 đợt test** (thứ Bảy của tuần 1, 17 và 33 tính từ ngày bắt đầu dữ liệu demo). Riêng Cooper
+  chỉ làm 2 đợt. Số hít đất, kéo xà, plank, deep squat khớp với mức năng lực trong bản ghi tập demo. Theo ngưỡng tạm, phần lớn bài
+  đang ở mức Good, Cooper và sit-and-reach ở mức Average, và sit-and-reach đi lên từ Below average.
+- **Lý do:** Có đủ điểm để vẽ biểu đồ lịch sử và radar, và thấy được một lần lên mức.
+
 ---
 
-<!-- Các mục F → H được bổ sung ở các giai đoạn sau. -->
+<!-- Các mục G → H được bổ sung ở các giai đoạn sau. -->

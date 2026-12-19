@@ -205,3 +205,25 @@ article > header { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items
 .photo-large img { width: 100%; border-radius: var(--pico-border-radius); }
 .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .compare-grid img { width: 100%; max-height: 70vh; object-fit: contain; background: #f4f4f4; border-radius: var(--pico-border-radius); }
+
+/* ---- Test thể lực ---- */
+.flash-warning { border-color: #b26b00; background: #fff4d6; }
+.disclaimer { font-size: .85rem; color: var(--ink-secondary); margin: 0 0 1.25rem; }
+.small-text { font-size: .8rem; }
+.badge-warning { border-color: #b26b00; background: #fff4d6; color: #4a3500; }
+/* Mức xếp loại: cùng dải xanh với heatmap, đậm dần theo mức; chữ luôn ghi tên mức */
+.level {
+  display: inline-block;
+  padding: .05rem .55rem;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.level-1 { background: #ebedf0; color: #191919; }
+.level-2 { background: #b6d5f8; color: #0e3d7e; }
+.level-3 { background: #6aabf1; color: #0b2540; }
+.level-4 { background: #2370cd; color: #ffffff; }
+.level-5 { background: #0e3d7e; color: #ffffff; }
+.chart-box.radar { height: 26rem; max-width: 40rem; margin-left: auto; margin-right: auto; }
+.ring-legend .level { margin: 0 .15rem; }

@@ -1,0 +1,225 @@
+test,sex,age_min,age_max,level,min_value,source
+Max push-ups,male,18,29,Average,15,PLACEHOLDER - needs verification
+Max push-ups,male,18,29,Good,25,PLACEHOLDER - needs verification
+Max push-ups,male,18,29,Athlete,40,PLACEHOLDER - needs verification
+Max push-ups,male,18,29,Elite,55,PLACEHOLDER - needs verification
+Max push-ups,male,30,39,Average,14,PLACEHOLDER - needs verification
+Max push-ups,male,30,39,Good,22,PLACEHOLDER - needs verification
+Max push-ups,male,30,39,Athlete,36,PLACEHOLDER - needs verification
+Max push-ups,male,30,39,Elite,50,PLACEHOLDER - needs verification
+Max push-ups,male,40,49,Average,12,PLACEHOLDER - needs verification
+Max push-ups,male,40,49,Good,20,PLACEHOLDER - needs verification
+Max push-ups,male,40,49,Athlete,32,PLACEHOLDER - needs verification
+Max push-ups,male,40,49,Elite,44,PLACEHOLDER - needs verification
+Max push-ups,male,50,99,Average,10,PLACEHOLDER - needs verification
+Max push-ups,male,50,99,Good,16,PLACEHOLDER - needs verification
+Max push-ups,male,50,99,Athlete,26,PLACEHOLDER - needs verification
+Max push-ups,male,50,99,Elite,36,PLACEHOLDER - needs verification
+Max push-ups,female,18,29,Average,8,PLACEHOLDER - needs verification
+Max push-ups,female,18,29,Good,15,PLACEHOLDER - needs verification
+Max push-ups,female,18,29,Athlete,25,PLACEHOLDER - needs verification
+Max push-ups,female,18,29,Elite,35,PLACEHOLDER - needs verification
+Max push-ups,female,30,39,Average,7,PLACEHOLDER - needs verification
+Max push-ups,female,30,39,Good,14,PLACEHOLDER - needs verification
+Max push-ups,female,30,39,Athlete,22,PLACEHOLDER - needs verification
+Max push-ups,female,30,39,Elite,32,PLACEHOLDER - needs verification
+Max push-ups,female,40,49,Average,6,PLACEHOLDER - needs verification
+Max push-ups,female,40,49,Good,12,PLACEHOLDER - needs verification
+Max push-ups,female,40,49,Athlete,20,PLACEHOLDER - needs verification
+Max push-ups,female,40,49,Elite,28,PLACEHOLDER - needs verification
+Max push-ups,female,50,99,Average,5,PLACEHOLDER - needs verification
+Max push-ups,female,50,99,Good,10,PLACEHOLDER - needs verification
+Max push-ups,female,50,99,Athlete,16,PLACEHOLDER - needs verification
+Max push-ups,female,50,99,Elite,23,PLACEHOLDER - needs verification
+Max pull-ups,male,18,29,Average,3,PLACEHOLDER - needs verification
+Max pull-ups,male,18,29,Good,8,PLACEHOLDER - needs verification
+Max pull-ups,male,18,29,Athlete,15,PLACEHOLDER - needs verification
+Max pull-ups,male,18,29,Elite,22,PLACEHOLDER - needs verification
+Max pull-ups,male,30,39,Average,3,PLACEHOLDER - needs verification
+Max pull-ups,male,30,39,Good,7,PLACEHOLDER - needs verification
+Max pull-ups,male,30,39,Athlete,14,PLACEHOLDER - needs verification
+Max pull-ups,male,30,39,Elite,20,PLACEHOLDER - needs verification
+Max pull-ups,male,40,49,Average,2,PLACEHOLDER - needs verification
+Max pull-ups,male,40,49,Good,6,PLACEHOLDER - needs verification
+Max pull-ups,male,40,49,Athlete,12,PLACEHOLDER - needs verification
+Max pull-ups,male,40,49,Elite,18,PLACEHOLDER - needs verification
+Max pull-ups,male,50,99,Average,2,PLACEHOLDER - needs verification
+Max pull-ups,male,50,99,Good,5,PLACEHOLDER - needs verification
+Max pull-ups,male,50,99,Athlete,10,PLACEHOLDER - needs verification
+Max pull-ups,male,50,99,Elite,14,PLACEHOLDER - needs verification
+Max pull-ups,female,18,29,Average,1,PLACEHOLDER - needs verification
+Max pull-ups,female,18,29,Good,3,PLACEHOLDER - needs verification
+Max pull-ups,female,18,29,Athlete,8,PLACEHOLDER - needs verification
+Max pull-ups,female,18,29,Elite,12,PLACEHOLDER - needs verification
+Max pull-ups,female,30,39,Average,1,PLACEHOLDER - needs verification
+Max pull-ups,female,30,39,Good,3,PLACEHOLDER - needs verification
+Max pull-ups,female,30,39,Athlete,7,PLACEHOLDER - needs verification
+Max pull-ups,female,30,39,Elite,11,PLACEHOLDER - needs verification
+Max pull-ups,female,40,49,Average,1,PLACEHOLDER - needs verification
+Max pull-ups,female,40,49,Good,2,PLACEHOLDER - needs verification
+Max pull-ups,female,40,49,Athlete,6,PLACEHOLDER - needs verification
+Max pull-ups,female,40,49,Elite,10,PLACEHOLDER - needs verification
+Max pull-ups,female,50,99,Average,1,PLACEHOLDER - needs verification
+Max pull-ups,female,50,99,Good,2,PLACEHOLDER - needs verification
+Max pull-ups,female,50,99,Athlete,5,PLACEHOLDER - needs verification
+Max pull-ups,female,50,99,Elite,8,PLACEHOLDER - needs verification
+Plank hold,male,18,29,Average,45,PLACEHOLDER - needs verification
+Plank hold,male,18,29,Good,90,PLACEHOLDER - needs verification
+Plank hold,male,18,29,Athlete,150,PLACEHOLDER - needs verification
+Plank hold,male,18,29,Elite,240,PLACEHOLDER - needs verification
+Plank hold,male,30,39,Average,40,PLACEHOLDER - needs verification
+Plank hold,male,30,39,Good,81,PLACEHOLDER - needs verification
+Plank hold,male,30,39,Athlete,135,PLACEHOLDER - needs verification
+Plank hold,male,30,39,Elite,216,PLACEHOLDER - needs verification
+Plank hold,male,40,49,Average,36,PLACEHOLDER - needs verification
+Plank hold,male,40,49,Good,72,PLACEHOLDER - needs verification
+Plank hold,male,40,49,Athlete,120,PLACEHOLDER - needs verification
+Plank hold,male,40,49,Elite,192,PLACEHOLDER - needs verification
+Plank hold,male,50,99,Average,29,PLACEHOLDER - needs verification
+Plank hold,male,50,99,Good,58,PLACEHOLDER - needs verification
+Plank hold,male,50,99,Athlete,98,PLACEHOLDER - needs verification
+Plank hold,male,50,99,Elite,156,PLACEHOLDER - needs verification
+Plank hold,female,18,29,Average,45,PLACEHOLDER - needs verification
+Plank hold,female,18,29,Good,90,PLACEHOLDER - needs verification
+Plank hold,female,18,29,Athlete,150,PLACEHOLDER - needs verification
+Plank hold,female,18,29,Elite,240,PLACEHOLDER - needs verification
+Plank hold,female,30,39,Average,40,PLACEHOLDER - needs verification
+Plank hold,female,30,39,Good,81,PLACEHOLDER - needs verification
+Plank hold,female,30,39,Athlete,135,PLACEHOLDER - needs verification
+Plank hold,female,30,39,Elite,216,PLACEHOLDER - needs verification
+Plank hold,female,40,49,Average,36,PLACEHOLDER - needs verification
+Plank hold,female,40,49,Good,72,PLACEHOLDER - needs verification
+Plank hold,female,40,49,Athlete,120,PLACEHOLDER - needs verification
+Plank hold,female,40,49,Elite,192,PLACEHOLDER - needs verification
+Plank hold,female,50,99,Average,29,PLACEHOLDER - needs verification
+Plank hold,female,50,99,Good,58,PLACEHOLDER - needs verification
+Plank hold,female,50,99,Athlete,98,PLACEHOLDER - needs verification
+Plank hold,female,50,99,Elite,156,PLACEHOLDER - needs verification
+Cooper 12-minute run,male,18,29,Average,2000,PLACEHOLDER - needs verification
+Cooper 12-minute run,male,18,29,Good,2400,PLACEHOLDER - needs verification
+Cooper 12-minute run,male,18,29,Athlete,2800,PLACEHOLDER - needs verification
+Cooper 12-minute run,male,18,29,Elite,3200,PLACEHOLDER - needs verification
+Cooper 12-minute run,male,30,39,Average,1900,PLACEHOLDER - needs verification
+Cooper 12-minute run,male,30,39,Good,2300,PLACEHOLDER - needs verification
+Cooper 12-minute run,male,30,39,Athlete,2650,PLACEHOLDER - needs verification
+Cooper 12-minute run,male,30,39,Elite,3050,PLACEHOLDER - needs verification
+Cooper 12-minute run,male,40,49,Average,1800,PLACEHOLDER - needs verification
+Cooper 12-minute run,male,40,49,Good,2150,PLACEHOLDER - needs verification
+Cooper 12-minute run,male,40,49,Athlete,2500,PLACEHOLDER - needs verification
+Cooper 12-minute run,male,40,49,Elite,2900,PLACEHOLDER - needs verification
+Cooper 12-minute run,male,50,99,Average,1650,PLACEHOLDER - needs verification
+Cooper 12-minute run,male,50,99,Good,1950,PLACEHOLDER - needs verification
+Cooper 12-minute run,male,50,99,Athlete,2300,PLACEHOLDER - needs verification
+Cooper 12-minute run,male,50,99,Elite,2600,PLACEHOLDER - needs verification
+Cooper 12-minute run,female,18,29,Average,1700,PLACEHOLDER - needs verification
+Cooper 12-minute run,female,18,29,Good,2100,PLACEHOLDER - needs verification
+Cooper 12-minute run,female,18,29,Athlete,2500,PLACEHOLDER - needs verification
+Cooper 12-minute run,female,18,29,Elite,2800,PLACEHOLDER - needs verification
+Cooper 12-minute run,female,30,39,Average,1600,PLACEHOLDER - needs verification
+Cooper 12-minute run,female,30,39,Good,2000,PLACEHOLDER - needs verification
+Cooper 12-minute run,female,30,39,Athlete,2400,PLACEHOLDER - needs verification
+Cooper 12-minute run,female,30,39,Elite,2650,PLACEHOLDER - needs verification
+Cooper 12-minute run,female,40,49,Average,1550,PLACEHOLDER - needs verification
+Cooper 12-minute run,female,40,49,Good,1900,PLACEHOLDER - needs verification
+Cooper 12-minute run,female,40,49,Athlete,2250,PLACEHOLDER - needs verification
+Cooper 12-minute run,female,40,49,Elite,2500,PLACEHOLDER - needs verification
+Cooper 12-minute run,female,50,99,Average,1400,PLACEHOLDER - needs verification
+Cooper 12-minute run,female,50,99,Good,1700,PLACEHOLDER - needs verification
+Cooper 12-minute run,female,50,99,Athlete,2050,PLACEHOLDER - needs verification
+Cooper 12-minute run,female,50,99,Elite,2300,PLACEHOLDER - needs verification
+Sit-and-reach,male,18,29,Average,-5,PLACEHOLDER - needs verification
+Sit-and-reach,male,18,29,Good,0,PLACEHOLDER - needs verification
+Sit-and-reach,male,18,29,Athlete,8,PLACEHOLDER - needs verification
+Sit-and-reach,male,18,29,Elite,15,PLACEHOLDER - needs verification
+Sit-and-reach,male,30,39,Average,-7,PLACEHOLDER - needs verification
+Sit-and-reach,male,30,39,Good,-2,PLACEHOLDER - needs verification
+Sit-and-reach,male,30,39,Athlete,6,PLACEHOLDER - needs verification
+Sit-and-reach,male,30,39,Elite,13,PLACEHOLDER - needs verification
+Sit-and-reach,male,40,49,Average,-9,PLACEHOLDER - needs verification
+Sit-and-reach,male,40,49,Good,-4,PLACEHOLDER - needs verification
+Sit-and-reach,male,40,49,Athlete,4,PLACEHOLDER - needs verification
+Sit-and-reach,male,40,49,Elite,11,PLACEHOLDER - needs verification
+Sit-and-reach,male,50,99,Average,-11,PLACEHOLDER - needs verification
+Sit-and-reach,male,50,99,Good,-6,PLACEHOLDER - needs verification
+Sit-and-reach,male,50,99,Athlete,2,PLACEHOLDER - needs verification
+Sit-and-reach,male,50,99,Elite,9,PLACEHOLDER - needs verification
+Sit-and-reach,female,18,29,Average,0,PLACEHOLDER - needs verification
+Sit-and-reach,female,18,29,Good,5,PLACEHOLDER - needs verification
+Sit-and-reach,female,18,29,Athlete,12,PLACEHOLDER - needs verification
+Sit-and-reach,female,18,29,Elite,20,PLACEHOLDER - needs verification
+Sit-and-reach,female,30,39,Average,-2,PLACEHOLDER - needs verification
+Sit-and-reach,female,30,39,Good,3,PLACEHOLDER - needs verification
+Sit-and-reach,female,30,39,Athlete,10,PLACEHOLDER - needs verification
+Sit-and-reach,female,30,39,Elite,18,PLACEHOLDER - needs verification
+Sit-and-reach,female,40,49,Average,-4,PLACEHOLDER - needs verification
+Sit-and-reach,female,40,49,Good,1,PLACEHOLDER - needs verification
+Sit-and-reach,female,40,49,Athlete,8,PLACEHOLDER - needs verification
+Sit-and-reach,female,40,49,Elite,16,PLACEHOLDER - needs verification
+Sit-and-reach,female,50,99,Average,-6,PLACEHOLDER - needs verification
+Sit-and-reach,female,50,99,Good,-1,PLACEHOLDER - needs verification
+Sit-and-reach,female,50,99,Athlete,6,PLACEHOLDER - needs verification
+Sit-and-reach,female,50,99,Elite,14,PLACEHOLDER - needs verification
+Deep squat hold,male,18,29,Average,30,PLACEHOLDER - needs verification
+Deep squat hold,male,18,29,Good,60,PLACEHOLDER - needs verification
+Deep squat hold,male,18,29,Athlete,120,PLACEHOLDER - needs verification
+Deep squat hold,male,18,29,Elite,300,PLACEHOLDER - needs verification
+Deep squat hold,male,30,39,Average,27,PLACEHOLDER - needs verification
+Deep squat hold,male,30,39,Good,54,PLACEHOLDER - needs verification
+Deep squat hold,male,30,39,Athlete,108,PLACEHOLDER - needs verification
+Deep squat hold,male,30,39,Elite,270,PLACEHOLDER - needs verification
+Deep squat hold,male,40,49,Average,24,PLACEHOLDER - needs verification
+Deep squat hold,male,40,49,Good,48,PLACEHOLDER - needs verification
+Deep squat hold,male,40,49,Athlete,96,PLACEHOLDER - needs verification
+Deep squat hold,male,40,49,Elite,240,PLACEHOLDER - needs verification
+Deep squat hold,male,50,99,Average,20,PLACEHOLDER - needs verification
+Deep squat hold,male,50,99,Good,39,PLACEHOLDER - needs verification
+Deep squat hold,male,50,99,Athlete,78,PLACEHOLDER - needs verification
+Deep squat hold,male,50,99,Elite,195,PLACEHOLDER - needs verification
+Deep squat hold,female,18,29,Average,30,PLACEHOLDER - needs verification
+Deep squat hold,female,18,29,Good,60,PLACEHOLDER - needs verification
+Deep squat hold,female,18,29,Athlete,120,PLACEHOLDER - needs verification
+Deep squat hold,female,18,29,Elite,300,PLACEHOLDER - needs verification
+Deep squat hold,female,30,39,Average,27,PLACEHOLDER - needs verification
+Deep squat hold,female,30,39,Good,54,PLACEHOLDER - needs verification
+Deep squat hold,female,30,39,Athlete,108,PLACEHOLDER - needs verification
+Deep squat hold,female,30,39,Elite,270,PLACEHOLDER - needs verification
+Deep squat hold,female,40,49,Average,24,PLACEHOLDER - needs verification
+Deep squat hold,female,40,49,Good,48,PLACEHOLDER - needs verification
+Deep squat hold,female,40,49,Athlete,96,PLACEHOLDER - needs verification
+Deep squat hold,female,40,49,Elite,240,PLACEHOLDER - needs verification
+Deep squat hold,female,50,99,Average,20,PLACEHOLDER - needs verification
+Deep squat hold,female,50,99,Good,39,PLACEHOLDER - needs verification
+Deep squat hold,female,50,99,Athlete,78,PLACEHOLDER - needs verification
+Deep squat hold,female,50,99,Elite,195,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,male,18,29,Average,5,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,male,18,29,Good,8,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,male,18,29,Athlete,10,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,male,18,29,Elite,12,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,male,30,39,Average,5,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,male,30,39,Good,8,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,male,30,39,Athlete,10,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,male,30,39,Elite,12,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,male,40,49,Average,4,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,male,40,49,Good,7,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,male,40,49,Athlete,9,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,male,40,49,Elite,11,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,male,50,99,Average,3,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,male,50,99,Good,6,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,male,50,99,Athlete,8,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,male,50,99,Elite,10,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,female,18,29,Average,5,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,female,18,29,Good,8,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,female,18,29,Athlete,10,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,female,18,29,Elite,12,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,female,30,39,Average,5,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,female,30,39,Good,8,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,female,30,39,Athlete,10,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,female,30,39,Elite,12,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,female,40,49,Average,4,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,female,40,49,Good,7,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,female,40,49,Athlete,9,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,female,40,49,Elite,11,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,female,50,99,Average,3,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,female,50,99,Good,6,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,female,50,99,Athlete,8,PLACEHOLDER - needs verification
+Knee-to-wall ankle mobility,female,50,99,Elite,10,PLACEHOLDER - needs verification

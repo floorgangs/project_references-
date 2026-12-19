@@ -31,6 +31,7 @@
           </details>
         </li>
         <li><a href="{{ url_for('programs.index') }}" {% if active_page == 'programs' %}aria-current="page"{% endif %}>Programs</a></li>
+        <li><a href="{{ url_for('benchmarks.index') }}" {% if active_page == 'benchmarks' %}aria-current="page"{% endif %}>Fitness tests</a></li>
         <li>
           <details class="dropdown">
             <summary {% if active_page in ('body', 'profile') %}aria-current="page"{% endif %}>Body</summary>

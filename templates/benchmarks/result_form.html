@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% set active_page = "benchmarks" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+
+<form method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="grid">
+    <label>Test
+      <select name="test_id">
+        <option value="">Choose a test…</option>
+        {% for t in tests %}
+          <option value="{{ t.id }}" {% if form.get('test_id')|string == t.id|string %}selected{% endif %}>{{ t.name }} ({{ t.unit }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Date
+      <input type="date" name="date" max="{{ today_iso }}" value="{{ form.get('date') or '' }}">
+    </label>
+    <label>Result
+      <input type="number" name="value" step="any" value="{{ form.get('value') if form.get('value') is not none else '' }}">
+      <small>In the unit shown next to the test. Sit-and-reach can be negative (cm short of your toes).</small>
+    </label>
+  </div>
+  <label>Note
+    <input type="text" name="note" maxlength="500" value="{{ form.get('note') or '' }}">
+  </label>
+  <div class="form-actions">
+    <button type="submit">Save</button>
+    <a href="{{ url_for('benchmarks.index') }}" class="secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

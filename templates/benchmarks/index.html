@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "macros.html" import standards_notice, level_badge %}
+{% set active_page = "benchmarks" %}
+{% set use_charts = true %}
+{% block title %}Fitness tests{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Fitness tests</h1>
+  <a href="{{ url_for('benchmarks.create_result') }}" role="button">+ Add result</a>
+</div>
+
+{{ standards_notice(show_banner) }}
+
+<p class="muted note-text">
+  {% if profile.sex and profile.birth_year %}
+    Levels compare each result with the reference values for <strong>{{ profile.sex }}</strong> at your age in the
+    year of the test (birth year {{ profile.birth_year }}).
+  {% else %}
+    Set your sex and birth year in your profile to see levels.
+  {% endif %}
+  <a href="{{ url_for('body.profile') }}">Edit profile</a>
+</p>
+
+<article>
+  <header><strong>Latest result per test</strong></header>
+  <div class="table-wrap">
+    <table class="striped">
+      <thead>
+        <tr><th>Test</th><th>Latest result</th><th>Date</th><th>Level</th><th>Next level</th><th></th></tr>
+      </thead>
+      <tbody>
+      {% for row in rows %}
+        {% set t = row.test %}
+        {% set ev = row.eval %}
+        <tr>
+          <td><a href="{{ url_for('benchmarks.detail', test_id=t.id) }}">{{ t.name }}</a></td>
+          {% if t.result_id %}
+            <td><strong>{{ t.value|num }}</strong> {{ t.unit }}</td>
+            <td>{{ t.date }} <span class="muted">({{ t.result_count }} result{{ "" if t.result_count == 1 else "s" }})</span></td>
+            <td>{{ level_badge(ev) }}</td>
+            <td>{% if ev.next %}{{ ev.next[0] }} at {{ ev.next[1]|num }} {{ t.unit }}{% elif ev.level == "Elite" %}Top level{% else %}<span class="muted">—</span>{% endif %}</td>
+          {% else %}
+            <td class="muted" colspan="4">Not tested yet</td>
+          {% endif %}
+          <td class="actions"><a href="{{ url_for('benchmarks.create_result', test_id=t.id) }}">+ Result</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<article>
+  <header><strong>Levels at a glance</strong> <span class="muted">latest result per test</span></header>
+  {% if show_radar %}
+    <div class="chart-box radar"><canvas id="radar-chart" role="img" aria-label="Radar chart of the level reached on each fitness test"></canvas></div>
+    <p class="muted note-text ring-legend">Rings from the centre:
+      {% for level in radar.levels %}<span class="level level-{{ loop.index }}">{{ level }}</span>{% endfor %}
+      <br>Tests without a level are skipped. The table above lists the same data.</p>
+  {% else %}
+    <p class="muted">The chart appears once you have results and your profile has sex and birth year.</p>
+  {% endif %}
+</article>
+{% endblock %}
+
+{% block scripts %}
+{% if show_radar %}
+<script>CaliCharts.radar("radar-chart", {{ radar|tojson }});</script>
+{% endif %}
+{% endblock %}

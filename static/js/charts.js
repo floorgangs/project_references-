@@ -189,5 +189,52 @@
     });
   }
 
-  window.CaliCharts = { stackedBar: stackedBar, bar: bar, timeLine: timeLine };
+  // Radar: mức đạt được ở từng bài test. Giá trị 1–5 = vị trí của mức trong chart.levels
+  // (1 = Below average ở vòng trong cùng, 5 = Elite ở vòng ngoài cùng); null = chưa có mức, bỏ qua.
+  function radar(id, chart) {
+    return new Chart(canvas(id), {
+      type: "radar",
+      data: {
+        labels: chart.labels,
+        datasets: [{
+          label: "Level",
+          data: chart.values,
+          borderColor: ACCENT,
+          backgroundColor: "rgba(37, 125, 224, 0.15)",
+          borderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          pointBackgroundColor: ACCENT,
+          pointBorderColor: SURFACE,
+          pointBorderWidth: 2,
+          spanGaps: true,
+        }],
+      },
+      options: {
+        scales: {
+          r: {
+            min: 0,
+            max: chart.levels.length,
+            grid: { color: GRID },
+            angleLines: { color: GRID },
+            pointLabels: { color: INK, font: { size: 12 } },
+            // Nhãn vòng (tên mức) bị chấm dữ liệu ở trục đầu tiên che mất, nên ẩn đi;
+            // template có chú giải tên các vòng ngay dưới biểu đồ.
+            ticks: { stepSize: 1, display: false },
+          },
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: function (items) { return [].concat(chart.labels[items[0].dataIndex]).join(" "); },
+              label: function (item) { return chart.details[item.dataIndex]; },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  window.CaliCharts = { stackedBar: stackedBar, bar: bar, timeLine: timeLine, radar: radar };
 })();

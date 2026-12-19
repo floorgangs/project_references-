@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "macros.html" import standards_notice, level_badge, delete_button %}
+{% set active_page = "benchmarks" %}
+{% set use_charts = true %}
+{% block title %}{{ test.name }}{% endblock %}
+
+{% block content %}
+<p class="muted"><a href="{{ url_for('benchmarks.index') }}">← All fitness tests</a></p>
+<div class="page-head">
+  <h1>{{ test.name }}</h1>
+  <a href="{{ url_for('benchmarks.create_result', test_id=test.id) }}" role="button">+ Add result</a>
+</div>
+
+{{ standards_notice(show_banner) }}
+
+<article>
+  <header><strong>How to do the test</strong> <span class="muted">result in {{ test.unit }}, higher is {{ "better" if test.higher_is_better else "worse" }}</span></header>
+  <p>{{ test.protocol }}</p>
+</article>
+
+<div class="grid">
+  <article>
+    <header><strong>History</strong> <span class="muted">{{ test.unit }}</span></header>
+    {% if rows %}
+      <div class="chart-box"><canvas id="history-chart" role="img" aria-label="Line chart of {{ test.name }} results over time"></canvas></div>
+    {% else %}
+      <p class="muted">No results yet.</p>
+    {% endif %}
+  </article>
+  <article>
+    <header>
+      <strong>Reference values</strong>
+      <span class="muted">{% if group %}{{ profile.sex }}, age {{ age }}{% endif %}</span>
+    </header>
+    {% if group %}
+      <table>
+        <thead><tr><th>Level</th><th>Result needed</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="level level-1">Below average</span></td>
+            <td>{{ "under" if test.higher_is_better else "over" }} {{ group[0].min_value|num }} {{ test.unit }}</td>
+            <td></td>
+          </tr>
+          {% for row in group %}
+          <tr>
+            <td><span class="level level-{{ loop.index + 1 }}">{{ row.level }}</span></td>
+            <td>{{ "≥" if test.higher_is_better else "≤" }} {{ row.min_value|num }} {{ test.unit }}</td>
+            <td>{% if row.source|is_placeholder %}<span class="badge badge-warning">Placeholder</span>{% else %}{{ row.source }}{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% elif profile.sex and profile.birth_year %}
+      <p class="muted">No reference values for this test at age {{ age }}.</p>
+    {% else %}
+      <p class="muted">Set your sex and birth year in your <a href="{{ url_for('body.profile') }}">profile</a> to see reference values.</p>
+    {% endif %}
+  </article>
+</div>
+
+<article>
+  <header><strong>Results</strong> <span class="muted">{{ rows|length }} in total, newest first</span></header>
+  {% if rows %}
+  <div class="table-wrap">
+    <table class="striped">
+      <thead><tr><th>Date</th><th>Result</th><th>Level</th><th>Note</th><th></th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ r.date }}</td>
+          <td><strong>{{ r.value|num }}</strong> {{ test.unit }}</td>
+          <td>{{ level_badge(r.eval) }}</td>
+          <td class="note">{{ r.note or "" }}</td>
+          <td class="actions">
+            <a href="{{ url_for('benchmarks.edit_result', result_id=r.id) }}">Edit</a>
+            {{ delete_button(url_for('benchmarks.delete_result', result_id=r.id), "Delete this result?") }}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">No results yet. <a href="{{ url_for('benchmarks.create_result', test_id=test.id) }}">Add the first one</a>.</p>
+  {% endif %}
+</article>
+{% endblock %}
+
+{% block scripts %}
+{% if rows %}
+<script>CaliCharts.timeLine("history-chart", {{ chart|tojson }}, {{ test.unit|tojson }});</script>
+{% endif %}
+{% endblock %}

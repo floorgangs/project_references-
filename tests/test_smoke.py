@@ -30,6 +30,8 @@ def ids_for_url(conn):
         "item_id": first("SELECT MIN(id) FROM program_exercises WHERE program_id = ?", (program_id,)),
         "metric_id": first("SELECT MIN(id) FROM body_metrics"),
         "photo_id": first("SELECT MIN(id) FROM photos"),
+        "test_id": first("SELECT MIN(id) FROM benchmark_tests"),
+        "result_id": first("SELECT MIN(id) FROM benchmark_results"),
     }
 
 
