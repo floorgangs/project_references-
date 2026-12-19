@@ -227,3 +227,24 @@ article > header { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items
 .level-5 { background: #0e3d7e; color: #ffffff; }
 .chart-box.radar { height: 26rem; max-width: 40rem; margin-left: auto; margin-right: auto; }
 .ring-legend .level { margin: 0 .15rem; }
+
+/* ---- Đăng nhập ---- */
+.auth-card { max-width: 26rem; margin: 2rem auto; }
+.auth-card h1 { margin-bottom: .25rem; }
+.auth-card button[type=submit] { width: 100%; }
+.auth-card .form-actions button[type=submit] { width: auto; }
+/* Nút "Log out" trong menu: trông như các link khác trong dropdown */
+.nav-form {  /* bù padding của <li> giống cách Pico làm với link trong dropdown */
+  margin: calc(var(--pico-form-element-spacing-vertical) * -.5) calc(var(--pico-form-element-spacing-horizontal) * -1);
+}
+.nav-link-button {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: calc(var(--pico-form-element-spacing-vertical) * .5) var(--pico-form-element-spacing-horizontal);
+  color: var(--pico-dropdown-color);
+  cursor: pointer;
+}
+.nav-link-button:hover { background-color: var(--pico-dropdown-hover-background-color); }
+.nav-link-button:focus-visible { outline: 2px solid var(--pico-primary); outline-offset: -2px; }

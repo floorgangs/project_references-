@@ -5,7 +5,7 @@
 
 ## Trạng thái
 
-- Giai đoạn hiện tại: **6, đăng nhập + bảo mật** (giai đoạn 0–5 đã xong)
+- Giai đoạn hiện tại: **7, thang kỹ năng (tùy chọn)** (giai đoạn 0–6 đã xong)
 - Lần cập nhật gần nhất: 2026-12-19
 
 ## Quy ước chung
@@ -49,7 +49,7 @@
   - `data/standards.csv` (ngưỡng tạm, có ghi nguồn), `services/standards.py`
   - Blueprint `benchmarks`: ghi kết quả, tổng quan, xếp mức, biểu đồ lịch sử, radar, banner cảnh báo
   - Test: xếp mức theo bảng chuẩn
-- [ ] **6. Đăng nhập + bảo mật**
+- [x] **6. Đăng nhập + bảo mật**
   - Blueprint `auth`: setup lần đầu, đăng nhập, đăng xuất, đổi mật khẩu, bắt buộc đăng nhập mọi trang
   - Xử lý lỗi CSRF, header bảo mật, `SECURITY.md`
   - Test: CSRF, SQL injection, bắt buộc đăng nhập
@@ -82,3 +82,7 @@
   giới + tuổi năm làm test), tổng quan (mới nhất, mức, mức kế tiếp, radar), trang từng bài (cách làm, lịch sử, bảng ngưỡng),
   CRUD kết quả, banner "Reference values not verified" + dòng "not medical advice". Seed 20 kết quả. 141 test qua.
   Chạy thử server: các trang 200, id lạ 404, POST thiếu token 400. Đã chụp màn hình tổng quan và trang chi tiết.
+- **GĐ 6:** `blueprints/auth.py` (setup lần đầu rồi khóa, đăng nhập bằng mật khẩu, đăng xuất POST, đổi mật khẩu,
+  `require_login` cho mọi route), header bảo mật, `SECURITY.md`, seed đặt mật khẩu `demo` nếu chưa có. Test: duyệt mọi route khi
+  chưa đăng nhập, CSRF thật (app bật CSRF), `next` an toàn, đổi mật khẩu. 160 test qua. Chạy thử server: chưa đăng nhập → 302
+  `/login?next=…`, sai mật khẩu → 400, `demo` → vào được, đăng xuất không token → 400.

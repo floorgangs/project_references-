@@ -10,7 +10,7 @@ from flask import Flask, render_template
 from flask_wtf.csrf import CSRFError, CSRFProtect
 
 import db
-from blueprints import benchmarks, body, dashboard, exercises, photos, programs, workouts
+from blueprints import auth, benchmarks, body, dashboard, exercises, photos, programs, workouts
 from constants import CATEGORIES
 from services.standards import is_placeholder
 
@@ -55,6 +55,7 @@ def create_app(test_config=None):
     db.init_app(app)
     csrf.init_app(app)
 
+    app.register_blueprint(auth.bp)
     app.register_blueprint(dashboard.bp)
     app.register_blueprint(workouts.bp)
     app.register_blueprint(exercises.bp)
@@ -65,7 +66,16 @@ def create_app(test_config=None):
 
     register_error_handlers(app)
     register_template_helpers(app)
+    app.after_request(add_security_headers)
     return app
+
+
+def add_security_headers(response):
+    """Thêm vài header bảo mật cơ bản vào mọi response."""
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")  # trình duyệt không tự đoán kiểu file
+    response.headers.setdefault("X-Frame-Options", "DENY")            # trang khác không nhúng được app (clickjacking)
+    response.headers.setdefault("Referrer-Policy", "same-origin")     # không gửi URL của app sang trang web khác
+    return response
 
 
 def register_error_handlers(app):

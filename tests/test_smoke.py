@@ -1,4 +1,4 @@
-"""Smoke test: nạp dữ liệu demo, rồi GET mọi route nhận GET; tất cả phải trả về 200.
+"""Smoke test: nạp dữ liệu demo, đăng nhập qua trang /login, rồi GET mọi route nhận GET; tất cả phải trả về 200.
 
 Test tự duyệt app.url_map, nên thêm route mới mà quên khai báo id mẫu ở ids_for_url()
 thì test sẽ báo lỗi KeyError, nhắc mình cập nhật.
@@ -11,9 +11,11 @@ from PIL import Image
 
 import db
 import seed_demo
+from conftest import TEST_PASSWORD
 
-# Route chưa trả về 200 ở giai đoạn này (nếu có, sẽ bỏ dần).
-TEMPORARY_REDIRECTS = set()
+# Đã đăng nhập thì 2 trang này chuyển hướng (302) thay vì hiện form: trang login về dashboard,
+# trang setup bị khóa vì đã có mật khẩu.
+EXPECTED_REDIRECTS = {"auth.login", "auth.setup"}
 
 
 def ids_for_url(conn):
@@ -46,21 +48,25 @@ def upload_two_photos(client):
         assert response.status_code == 302
 
 
-def test_every_get_page_returns_200(app, client):
+def test_every_get_page_returns_200(app, anon_client):
     conn = db.connect(app.config["DATABASE"])
-    seed_demo.seed(conn, date.today())
+    seed_demo.seed(conn, date.today())   # mật khẩu test đã có sẵn nên seed không đổi mật khẩu
+    client = anon_client
+    response = client.post("/login", data={"password": TEST_PASSWORD})
+    assert response.status_code == 302 and response.headers["Location"] == "/", "login failed"
     upload_two_photos(client)
     ids = ids_for_url(conn)
     conn.close()
 
     checked = []
     for rule in app.url_map.iter_rules():
-        if "GET" not in rule.methods or rule.endpoint == "static" or rule.endpoint in TEMPORARY_REDIRECTS:
+        if "GET" not in rule.methods or rule.endpoint == "static":
             continue
         values = {name: ids[name] for name in rule.arguments}
         with app.test_request_context():
             url = url_for(rule.endpoint, **values)
         response = client.get(url)
-        assert response.status_code == 200, f"GET {url} returned {response.status_code}"
+        expected = 302 if rule.endpoint in EXPECTED_REDIRECTS else 200
+        assert response.status_code == expected, f"GET {url} returned {response.status_code}"
         checked.append(url)
-    assert len(checked) >= 5
+    assert len(checked) >= 30

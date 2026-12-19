@@ -13,6 +13,8 @@ import random
 import sys
 from datetime import date, timedelta
 
+from werkzeug.security import generate_password_hash
+
 import db
 
 DEMO_WEEKS = 35            # khoảng 8 tháng bản ghi tập
@@ -306,6 +308,17 @@ def seed_benchmarks(conn, today):
     return len(rows)
 
 
+DEMO_PASSWORD = "demo"
+
+
+def seed_password(conn):
+    """Đặt mật khẩu demo nếu chưa có mật khẩu nào. Đã đặt mật khẩu riêng thì giữ nguyên."""
+    if conn.execute("SELECT password_hash FROM profile WHERE id = 1").fetchone()[0] is not None:
+        return "unchanged (a password was already set)"
+    conn.execute("UPDATE profile SET password_hash = ? WHERE id = 1", (generate_password_hash(DEMO_PASSWORD),))
+    return f"{DEMO_PASSWORD!r} (log in with it)"
+
+
 def seed(conn, today):
     """Tạo toàn bộ dữ liệu demo trong database đã có cấu trúc; trả về dict thống kê để in ra."""
     rng = random.Random(42)
@@ -315,9 +328,10 @@ def seed(conn, today):
     seed_profile(conn, today)
     body_count = seed_body_metrics(conn, rng, today)
     benchmark_count = seed_benchmarks(conn, today)
+    password = seed_password(conn)
     conn.commit()
     return {"exercises": len(exercise_ids), "programs": len(program_ids), "workouts": workout_count,
-            "body metric entries": body_count, "fitness test results": benchmark_count}
+            "body metric entries": body_count, "fitness test results": benchmark_count, "password": password}
 
 
 def main():

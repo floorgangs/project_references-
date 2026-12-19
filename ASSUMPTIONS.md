@@ -491,6 +491,56 @@ File liên quan: `services/program_report.py`, `blueprints/programs.py`.
 
 ---
 
+## H. Đăng nhập và bảo mật
+
+### H.1 Chỉ có mật khẩu, không có tên đăng nhập
+
+- **Yêu cầu gốc:** "một người dùng, trang setup lần đầu, mật khẩu hash, đăng nhập/đăng xuất".
+- **Lựa chọn:** Form đăng nhập chỉ có một ô mật khẩu. Hash lưu ở cột `profile.password_hash` (bảng `profile` chỉ có một dòng).
+- **Lý do:** App chỉ có một người dùng, nên tên đăng nhập không giúp phân biệt ai cả.
+
+### H.2 Trang setup và độ dài mật khẩu
+
+- **Lựa chọn:**
+  - Chưa có mật khẩu thì **mọi trang** chuyển tới `/setup`. Đặt mật khẩu xong thì app đăng nhập luôn, và `/setup` **bị khóa vĩnh
+    viễn** (chuyển tới trang đăng nhập).
+  - Mật khẩu mới: **8 đến 128 ký tự**, phải gõ lại 2 lần. Không cắt khoảng trắng ở hai đầu.
+  - **Ngoại lệ:** mật khẩu demo `demo` (4 ký tự) do `seed_demo.py` đặt thẳng vào database, vì đề bài yêu cầu đúng mật khẩu này.
+    `seed_demo.py` chỉ đặt `demo` khi **chưa có mật khẩu nào**, không ghi đè mật khẩu bạn đã tự đặt.
+- **Lý do:** Khóa trang setup thì người khác không thể vào đó để đặt lại mật khẩu. Tối thiểu 8 ký tự là mức phổ biến, đủ cho app
+  chạy trên máy cá nhân.
+
+### H.3 Phạm vi "mọi trang đều yêu cầu đăng nhập"
+
+- **Lựa chọn:**
+  - Kiểm tra ở một hàm `before_app_request` duy nhất (`require_login` trong `blueprints/auth.py`), áp dụng cho mọi route trừ
+    `/login`, `/setup` và file tĩnh (`/static/...` chỉ chứa CSS và JS của app, không có dữ liệu cá nhân).
+  - Chưa đăng nhập mà mở một trang (GET) thì được chuyển tới `/login?next=<trang đó>`, đăng nhập xong quay về đúng trang.
+    Với POST thì chỉ chuyển về trang đăng nhập (dữ liệu form đã gửi không được giữ lại).
+  - Sai mật khẩu: flash "Wrong password." và mã **400** (giống cách xử lý lỗi nhập liệu ở mục 0.4). **Không khóa tài khoản** sau
+    nhiều lần sai.
+  - Đã đăng nhập mà mở `/login` thì được chuyển về dashboard.
+- **Lý do:** Kiểm tra ở một chỗ thì không sợ quên bảo vệ route mới. Có test duyệt mọi route để chắc chắn điều này.
+
+### H.4 Phiên đăng nhập và đăng xuất
+
+- **Lựa chọn:**
+  - Phiên dùng cookie mặc định của Flask: **đóng trình duyệt là hết phiên**, không có "Remember me". Khi đăng nhập, phiên cũ bị xóa.
+  - Đăng xuất bằng **nút POST** trong menu *Account* (kèm token CSRF), không dùng link GET.
+- **Lý do:** Link GET thì trang web khác chỉ cần nhúng một thẻ `<img src="/logout">` là đăng xuất được bạn. Dùng POST kèm token thì
+  không làm vậy được.
+
+### H.5 Phần thêm ngoài đề bài
+
+- Trang **đổi mật khẩu** (`/account/password`, menu *Account*): phải nhập đúng mật khẩu hiện tại. Có trang này thì bạn đổi được
+  mật khẩu demo `demo`.
+- **Header bảo mật** cho mọi response: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`.
+- **Quên mật khẩu:** không có trang lấy lại mật khẩu (app không có email). `README.md` có lệnh xóa hash mật khẩu, sau đó app quay về
+  trang setup, **dữ liệu vẫn giữ nguyên**.
+- Lý do và các giới hạn còn lại (không có HTTPS, không giới hạn số lần đăng nhập sai…): xem `SECURITY.md`.
+
+---
+
 ## I. Dữ liệu
 
 ### I.1 File CSV xuất ra
@@ -547,4 +597,4 @@ File liên quan: `services/program_report.py`, `blueprints/programs.py`.
 
 ---
 
-<!-- Các mục G → H được bổ sung ở các giai đoạn sau. -->
+<!-- Mục G (thang kỹ năng) được bổ sung ở giai đoạn 7. -->

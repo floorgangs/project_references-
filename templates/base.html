@@ -17,6 +17,8 @@
       <ul>
         <li><a href="{{ url_for('dashboard.index') }}" class="brand"><strong>CaliLog</strong></a></li>
       </ul>
+      {# Menu chỉ hiện khi đã đăng nhập (trang login và setup không có menu) #}
+      {% if session.logged_in %}
       <ul>
         <li><a href="{{ url_for('dashboard.index') }}" {% if active_page == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a></li>
         <li>
@@ -43,7 +45,23 @@
             </ul>
           </details>
         </li>
+        <li>
+          <details class="dropdown">
+            <summary {% if active_page == 'account' %}aria-current="page"{% endif %}>Account</summary>
+            <ul dir="rtl">
+              <li><a href="{{ url_for('auth.change_password') }}">Change password</a></li>
+              <li>
+                {# Đăng xuất bằng POST + token CSRF, không dùng link GET #}
+                <form method="post" action="{{ url_for('auth.logout') }}" class="nav-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="nav-link-button">Log out</button>
+                </form>
+              </li>
+            </ul>
+          </details>
+        </li>
       </ul>
+      {% endif %}
     </nav>
   </header>
 

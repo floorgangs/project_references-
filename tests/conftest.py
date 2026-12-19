@@ -4,26 +4,56 @@ Mỗi test có một database SQLite tạm riêng (trong thư mục tmp_path c�
 nên các test không ảnh hưởng nhau và không đụng tới instance/calilog.db thật.
 """
 import pytest
+from werkzeug.security import generate_password_hash
 
 import db
 from app import create_app
 
+TEST_PASSWORD = "test-password-123"
 
-@pytest.fixture
-def app(tmp_path):
-    """App dùng database tạm. CSRF tắt cho gọn; test CSRF tự bật lại trong app riêng."""
-    return create_app({
+
+def set_password(database_path, password=TEST_PASSWORD):
+    """Đặt mật khẩu thẳng vào database test. Dùng hash pbkdf2 ít vòng cho test chạy nhanh
+    (app thật dùng mặc định của werkzeug, chậm hơn nhiều để khó dò mật khẩu)."""
+    conn = db.connect(database_path)
+    conn.execute("UPDATE profile SET password_hash = ? WHERE id = 1",
+                 (generate_password_hash(password, method="pbkdf2:sha256:1000"),))
+    conn.commit()
+    conn.close()
+
+
+def make_app(tmp_path, csrf=False, with_password=True):
+    """Tạo app với database tạm riêng. Mặc định tắt CSRF cho gọn (test CSRF bật lại) và đã có mật khẩu."""
+    app = create_app({
         "TESTING": True,
         "SECRET_KEY": "test-secret-key",
         "DATABASE": str(tmp_path / "test.db"),
         "UPLOAD_FOLDER": str(tmp_path / "uploads"),
-        "WTF_CSRF_ENABLED": False,
+        "WTF_CSRF_ENABLED": csrf,
     })
+    if with_password:
+        set_password(app.config["DATABASE"])
+    return app
+
+
+@pytest.fixture
+def app(tmp_path):
+    """App dùng database tạm, đã đặt mật khẩu TEST_PASSWORD, CSRF tắt."""
+    return make_app(tmp_path)
 
 
 @pytest.fixture
 def client(app):
-    """Trình duyệt giả để gửi request tới app."""
+    """Trình duyệt giả ĐÃ đăng nhập (đánh dấu thẳng vào phiên cho nhanh; luồng đăng nhập thật có test riêng)."""
+    client = app.test_client()
+    with client.session_transaction() as sess:
+        sess["logged_in"] = True
+    return client
+
+
+@pytest.fixture
+def anon_client(app):
+    """Trình duyệt giả CHƯA đăng nhập."""
     return app.test_client()
 
 
