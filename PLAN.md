@@ -92,3 +92,6 @@
   `tests/test_weekly_volume.py`, smoke test duyệt mọi route GET sau khi đăng nhập. Viết `README.md`,
   `REQUIREMENTS_CHECKLIST.md` (đối chiếu tên test và nhãn giao diện với code), hoàn thiện `ASSUMPTIONS.md`
   (5 điểm nên xem lại, mục kiểm thử). 172 test qua.
+  Làm lại đúng các bước trong README trên một bản `git clone` sạch: tạo `.venv`, cài `requirements.txt`, `init_db.py`
+  (chạy lần hai thì từ chối ghi đè), `seed_demo.py`, 172 test qua, `python app.py`, đăng nhập `demo`, các trang chính trả về 200.
+  Đã xóa `instance/calilog.db` cũ (dữ liệu demo của GĐ 1) để các bước README chạy được ngay.

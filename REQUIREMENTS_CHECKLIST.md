@@ -79,7 +79,8 @@ Trạng thái: ✅ = đã làm đủ. Chỗ nào làm khác với chữ trong đ
 
 - **Ở đâu:** ngay dưới heatmap. Code: `services/heatmap.py` (`summary_stats`), `services/streaks.py`.
 - **Tự kiểm tra:** đọc dòng thống kê. Vào *Body → Profile*, đổi *Weekly session target* từ 3 thành 4: streak trên dashboard giảm
-  (tuần cần nhiều buổi hơn mới được tính). Đặt lại 3.
+  hẳn, vì tuần phải có 4 buổi mới được tính (khi viết tài liệu này, 19/12/2026: streak hiện tại từ 8 xuống 0, dài nhất từ
+  8 xuống 3). Đặt lại 3.
 - **Test:** `tests/test_streaks.py` (tuần đang dở không làm đứt streak, tuần thiếu buổi làm đứt streak, nhiều bản ghi trong một
   ngày chỉ là một buổi, qua năm mới…), `test_summary_stats` (`tests/test_heatmap.py`).
 
@@ -152,7 +153,8 @@ Trạng thái: ✅ = đã làm đủ. Chỗ nào làm khác với chữ trong đ
      6 → 10, +66.7%). Có biểu đồ *Training volume per week*, tỷ lệ tuân thủ, form chấm 1–5, nhận xét, Keep / Adjust / Drop.
   2. Báo cáo *Handstand & Core Block* gần như không đổi (0% đến vài %).
   3. Ở *Push Strength* (chưa hết hạn), mở `/programs/<id>/report` bằng tay: app chuyển về trang chi tiết kèm thông báo. Bấm
-     *Finish program* thì báo cáo hiện ra.
+     *Finish program* thì báo cáo hiện ra. Thao tác này đánh dấu program là đã xong; muốn có lại dữ liệu demo ban đầu thì
+     chạy `python seed_demo.py --force`.
 - **Test:** `test_improvement_percent`, `test_weekly_volume_counts_sets_per_program_week`,
   `test_report_is_hidden_until_finished_then_shows_comparison`, `test_report_opens_automatically_after_end_date`,
   `test_review_is_saved_and_validated`.
@@ -245,7 +247,8 @@ Trạng thái: ✅ = đã làm đủ. Chỗ nào làm khác với chữ trong đ
 ### F.3 ✅ Ngưỡng đọc từ `data/standards.csv` (test, sex, age_min, age_max, level, min_value, source); tuổi theo năm sinh
 
 - **Ở đâu:** `data/standards.csv`, `services/standards.py`.
-- **Tự kiểm tra:** ở *Profile*, đổi năm sinh thành 1990: các kết quả mới được xếp theo nhóm 30–39 tuổi (ngưỡng thấp hơn), và bảng
+- **Tự kiểm tra:** ở *Profile*, đổi năm sinh thành 1990: mọi kết quả được xếp lại theo nhóm 30–39 tuổi (ngưỡng tạm thấp hơn một
+  chút), và bảng
   *Reference values* ở trang từng bài đổi theo. Xóa giới tính trong hồ sơ: không còn mức nào, trang ghi rõ lý do.
 - **Test:** `tests/test_standards.py` (chọn nhóm tuổi, giới, đúng ngưỡng là đạt, kết quả âm, file CSV đủ và hợp lệ).
 
