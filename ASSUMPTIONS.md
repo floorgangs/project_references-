@@ -491,6 +491,22 @@ File liên quan: `services/program_report.py`, `blueprints/programs.py`.
 
 ---
 
+## G. Thang kỹ năng (tùy chọn)
+
+### G.1 Bậc hiện tại là bậc cao nhất đã đánh dấu
+
+- **Yêu cầu gốc:** "thang kỹ năng: Front lever, Planche, Handstand, Muscle-up" (phần tùy chọn).
+- **Lựa chọn:**
+  - Mỗi thang có 5 bậc cố định, tạo bởi `init_db.py` (`reference_data.sql`), từ dễ (1) đến khó (5). Tên các bậc là cách chia phổ
+    biến trong cộng đồng calisthenics, **không phải một chuẩn chính thức**.
+  - Đánh dấu một bậc = ghi **ngày đạt** (không được ở tương lai) và ghi chú tùy chọn. Đánh dấu lại một bậc đã đạt thì **cập nhật**
+    ngày, không thêm dòng mới. Có nút *Undo* để bỏ đánh dấu.
+  - **Bậc hiện tại = bậc cao nhất đã đánh dấu.** Đánh dấu bậc 4 thì app **không tự đánh dấu** bậc 1–3.
+  - Một trang duy nhất `/skills/`. Bậc kế tiếp hiện form sẵn, các bậc chưa đạt khác được thu gọn.
+- **Lý do:** Có người tập thẳng bậc cao mà bỏ qua bậc thấp. Tự đánh dấu các bậc thấp sẽ tạo ra ngày đạt không có thật.
+
+---
+
 ## H. Đăng nhập và bảo mật
 
 ### H.1 Chỉ có mật khẩu, không có tên đăng nhập
@@ -565,7 +581,7 @@ File liên quan: `services/program_report.py`, `blueprints/programs.py`.
 ### 4.1 Cách `seed_demo.py` chạy
 
 - **Lựa chọn:**
-  - Nếu database đã có dữ liệu (bản ghi tập, program, cân nặng, kết quả test hoặc ảnh), script **từ chối chạy**.
+  - Nếu database đã có dữ liệu (bản ghi tập, program, cân nặng, kết quả test, ảnh hoặc bậc kỹ năng), script **từ chối chạy**.
     Thêm `--force` để xóa database và tạo lại.
   - Ngày tháng tính lùi từ hôm nay, nên chạy lúc nào cũng có dữ liệu "gần đây". Số ngẫu nhiên có hạt giống cố định (42).
   - Bản ghi tập kéo dài 35 tuần (khoảng 8 tháng), 3–4 buổi/tuần. Có 3 tuần nghỉ hẳn và 3 tuần chỉ tập 2 buổi,
@@ -595,6 +611,10 @@ File liên quan: `services/program_report.py`, `blueprints/programs.py`.
   đang ở mức Good, Cooper và sit-and-reach ở mức Average, và sit-and-reach đi lên từ Below average.
 - **Lý do:** Có đủ điểm để vẽ biểu đồ lịch sử và radar, và thấy được một lần lên mức.
 
+### 4.4 Bậc kỹ năng và mật khẩu demo
+
+- **Lựa chọn:** 6 bậc kỹ năng đã đạt: Front lever 2 bậc, Planche 1, Handstand 1, Muscle-up 2. Mật khẩu demo `demo` (xem H.2),
+  được in ra cuối lệnh `python seed_demo.py`.
+
 ---
 
-<!-- Mục G (thang kỹ năng) được bổ sung ở giai đoạn 7. -->

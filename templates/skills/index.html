@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "macros.html" import delete_button %}
+{% set active_page = "skills" %}
+{% block title %}Skill ladders{% endblock %}
+
+{% block content %}
+<h1>Skill ladders</h1>
+<p class="muted note-text page-intro">Each ladder goes from easiest (1) to hardest (5). Mark a step when you can do it with good form.
+  Your current step is the highest one you have marked.</p>
+
+<div class="skill-grid">
+{% for item in ladders %}
+  {% set ladder = item.ladder %}
+  {% set summary = item.summary %}
+  <article id="ladder-{{ ladder.id }}">
+    <header>
+      <strong>{{ ladder.name }}</strong>
+      <span class="muted">{{ summary.achieved }} of {{ summary.total }} steps</span>
+    </header>
+    <p class="muted small-text">{{ ladder.description }}</p>
+    <progress value="{{ summary.current.position if summary.current else 0 }}" max="{{ summary.total }}"
+              aria-label="{{ ladder.name }} progress"></progress>
+    <p>
+      Current: {% if summary.current %}<strong>{{ summary.current.name }}</strong>{% else %}<span class="muted">not started</span>{% endif %}
+      <br>Next: {% if summary.next %}{{ summary.next.name }}{% else %}<strong>top of the ladder</strong>{% endif %}
+    </p>
+    <ol class="skill-steps">
+    {% for step in item.steps %}
+      <li class="{{ 'done' if step.achieved_date else '' }}{{ ' next' if summary.next and step.id == summary.next.id else '' }}">
+        <span class="step-name">{{ step.name }}</span>
+        {% if step.achieved_date %}
+          <span class="step-status">
+            ✓ {{ step.achieved_date }}{% if step.note %} · {{ step.note }}{% endif %}
+            {{ delete_button(url_for('skills.undo', step_id=step.id), "Remove the achievement for this step?", label="Undo") }}
+          </span>
+        {% else %}
+          {# Bậc "next" hiện form sẵn; các bậc chưa đạt khác thu gọn, bấm "Mark achieved…" mới mở form #}
+          <details class="step-details" {% if summary.next and step.id == summary.next.id %}open{% endif %}>
+            <summary>Mark achieved…</summary>
+            <form method="post" action="{{ url_for('skills.achieve', step_id=step.id) }}" class="step-form" novalidate>
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="date" name="achieved_date" value="{{ today_iso }}" max="{{ today_iso }}" aria-label="Date achieved">
+              <input type="text" name="note" maxlength="200" placeholder="Note (optional)" aria-label="Note">
+              <button type="submit" class="outline">Mark achieved</button>
+            </form>
+          </details>
+        {% endif %}
+      </li>
+    {% endfor %}
+    </ol>
+  </article>
+{% endfor %}
+</div>
+{% endblock %}

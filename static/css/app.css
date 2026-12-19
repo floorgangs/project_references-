@@ -248,3 +248,21 @@ article > header { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items
 }
 .nav-link-button:hover { background-color: var(--pico-dropdown-hover-background-color); }
 .nav-link-button:focus-visible { outline: 2px solid var(--pico-primary); outline-offset: -2px; }
+
+/* ---- Thang kỹ năng ---- */
+.skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 0 1.5rem; }
+.skill-steps { padding-left: 1.25rem; margin-bottom: 0; }
+.skill-steps li { padding: .4rem 0; border-bottom: 1px solid #e7e7e7; list-style-position: outside; }
+.skill-steps li:last-child { border-bottom: 0; }
+.skill-steps li.done .step-name { font-weight: 600; }
+.skill-steps li.next .step-name::after { content: " ← next"; color: var(--ink-secondary); font-size: .8rem; }
+.step-name { display: block; }
+.step-status { font-size: .85rem; color: #006c10; }
+.step-form { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .3rem 0 0; }
+.step-form input { width: auto; margin: 0; padding: .25rem .5rem; height: auto; font-size: .85rem; }
+.step-form input[type=text] { flex: 1 1 8rem; }
+.step-form button { margin: 0; padding: .25rem .7rem; font-size: .85rem; }
+.page-intro { margin-bottom: 1.25rem; }
+.step-details { margin: .2rem 0 0; }
+.step-details summary { font-size: .85rem; color: var(--pico-primary); }
+.step-details[open] summary { margin-bottom: .2rem; }

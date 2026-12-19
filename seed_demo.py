@@ -104,7 +104,7 @@ NOTES = ["Felt strong today", "Tired after exams", "Short session, busy day", "N
 HAS_DATA_SQL = """
     SELECT (SELECT COUNT(*) FROM workouts) + (SELECT COUNT(*) FROM programs)
          + (SELECT COUNT(*) FROM body_metrics) + (SELECT COUNT(*) FROM benchmark_results)
-         + (SELECT COUNT(*) FROM photos)
+         + (SELECT COUNT(*) FROM photos) + (SELECT COUNT(*) FROM skill_progress)
 """
 
 
@@ -308,6 +308,30 @@ def seed_benchmarks(conn, today):
     return len(rows)
 
 
+# Bậc kỹ năng đã đạt: (tên thang, bậc thứ mấy, tuần đạt, ghi chú). Front lever lên 2 bậc, các thang khác 1–2 bậc.
+SKILL_PROGRESS = [
+    ("Front lever", 1, 8, None),
+    ("Front lever", 2, 30, "Held 8 s"),
+    ("Planche", 1, 12, None),
+    ("Handstand", 1, 14, None),
+    ("Muscle-up", 1, 18, None),
+    ("Muscle-up", 2, 26, None),
+]
+
+
+def seed_skills(conn, today):
+    """Đánh dấu vài bậc kỹ năng đã đạt (vào thứ Tư của tuần tương ứng)."""
+    start = demo_start(today)
+    rows = []
+    for ladder, position, week, note in SKILL_PROGRESS:
+        step_id = conn.execute(
+            "SELECT s.id FROM skill_steps s JOIN skill_ladders l ON l.id = s.ladder_id "
+            "WHERE l.name = ? AND s.position = ?", (ladder, position)).fetchone()[0]
+        rows.append((step_id, (start + timedelta(weeks=week, days=2)).isoformat(), note))
+    conn.executemany("INSERT INTO skill_progress (step_id, achieved_date, note) VALUES (?, ?, ?)", rows)
+    return len(rows)
+
+
 DEMO_PASSWORD = "demo"
 
 
@@ -328,10 +352,12 @@ def seed(conn, today):
     seed_profile(conn, today)
     body_count = seed_body_metrics(conn, rng, today)
     benchmark_count = seed_benchmarks(conn, today)
+    skill_count = seed_skills(conn, today)
     password = seed_password(conn)
     conn.commit()
     return {"exercises": len(exercise_ids), "programs": len(program_ids), "workouts": workout_count,
-            "body metric entries": body_count, "fitness test results": benchmark_count, "password": password}
+            "body metric entries": body_count, "fitness test results": benchmark_count,
+            "skill steps achieved": skill_count, "password": password}
 
 
 def main():

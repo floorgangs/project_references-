@@ -10,7 +10,7 @@ from flask import Flask, render_template
 from flask_wtf.csrf import CSRFError, CSRFProtect
 
 import db
-from blueprints import auth, benchmarks, body, dashboard, exercises, photos, programs, workouts
+from blueprints import auth, benchmarks, body, dashboard, exercises, photos, programs, skills, workouts
 from constants import CATEGORIES
 from services.standards import is_placeholder
 
@@ -63,6 +63,7 @@ def create_app(test_config=None):
     app.register_blueprint(body.bp)
     app.register_blueprint(photos.bp)
     app.register_blueprint(benchmarks.bp)
+    app.register_blueprint(skills.bp)
 
     register_error_handlers(app)
     register_template_helpers(app)
