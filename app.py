@@ -1,0 +1,96 @@
+"""app.py: điểm khởi động của CaliLog: tạo app Flask, cấu hình, đăng ký các blueprint.
+
+Chạy: python app.py   rồi mở http://127.0.0.1:5000
+"""
+import os
+import secrets
+from datetime import date
+
+from flask import Flask, render_template
+from flask_wtf.csrf import CSRFError, CSRFProtect
+
+import db
+from blueprints import dashboard, exercises, workouts
+from constants import CATEGORIES
+
+csrf = CSRFProtect()
+
+
+def load_secret_key(instance_path):
+    """Lấy SECRET_KEY từ biến môi trường CALILOG_SECRET_KEY; nếu không có thì đọc file
+    instance/secret_key (lần chạy đầu tự tạo khóa ngẫu nhiên và lưu vào file đó)."""
+    from_env = os.environ.get("CALILOG_SECRET_KEY")
+    if from_env:
+        return from_env
+    key_file = os.path.join(instance_path, "secret_key")
+    if not os.path.exists(key_file):
+        with open(key_file, "w", encoding="utf-8") as f:
+            f.write(secrets.token_hex(32))
+    with open(key_file, encoding="utf-8") as f:
+        return f.read().strip()
+
+
+def create_app(test_config=None):
+    """Tạo và cấu hình app. `test_config` dùng trong pytest để trỏ sang database tạm."""
+    app = Flask(__name__, instance_relative_config=True)
+    os.makedirs(app.instance_path, exist_ok=True)
+    # Bỏ dòng trống do các thẻ {% ... %} của Jinja để lại, cho HTML sinh ra dễ đọc hơn
+    app.jinja_env.trim_blocks = True
+    app.jinja_env.lstrip_blocks = True
+
+    app.config.from_mapping(
+        DATABASE=os.path.join(app.instance_path, "calilog.db"),
+        UPLOAD_FOLDER=os.path.join(app.instance_path, "uploads"),
+        MAX_CONTENT_LENGTH=5 * 1024 * 1024,  # tối đa 5 MB cho mỗi request (dùng cho upload ảnh)
+        STANDARDS_CSV=os.path.join(app.root_path, "data", "standards.csv"),
+        SESSION_COOKIE_SAMESITE="Lax",
+    )
+    if test_config:
+        app.config.update(test_config)
+    if not app.config.get("SECRET_KEY"):
+        app.config["SECRET_KEY"] = load_secret_key(app.instance_path)
+
+    db.init_app(app)
+    csrf.init_app(app)
+
+    app.register_blueprint(dashboard.bp)
+    app.register_blueprint(workouts.bp)
+    app.register_blueprint(exercises.bp)
+
+    register_error_handlers(app)
+    register_template_helpers(app)
+    return app
+
+
+def register_error_handlers(app):
+    """Trang lỗi thân thiện cho 404 (không tìm thấy), 413 (file quá lớn), 400 (thiếu CSRF token)."""
+
+    @app.errorhandler(404)
+    def not_found(error):
+        return render_template("errors/404.html"), 404
+
+    @app.errorhandler(413)
+    def too_large(error):
+        return render_template("errors/413.html"), 413
+
+    @app.errorhandler(CSRFError)
+    def csrf_failed(error):
+        return render_template("errors/csrf.html", reason=error.description), 400
+
+
+def register_template_helpers(app):
+    """Bộ lọc và biến dùng chung trong mọi template."""
+
+    @app.template_filter("unit_short")
+    def unit_short(unit):
+        # Viết tắt đơn vị khi hiển thị: "seconds" → "s".
+        return "s" if unit == "seconds" else unit
+
+    @app.context_processor
+    def inject_globals():
+        return {"today_iso": date.today().isoformat(), "CATEGORIES": CATEGORIES}
+
+
+if __name__ == "__main__":
+    # Server phát triển, chỉ nghe trên máy này (127.0.0.1). debug=True: tự tải lại khi sửa code.
+    create_app().run(host="127.0.0.1", port=5000, debug=True)

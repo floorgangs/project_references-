@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "macros.html" import delete_button %}
+{% set active_page = "workouts" %}
+{% block title %}Exercises{% endblock %}
+
+{% block content %}
+<hgroup>
+  <h1>Exercises</h1>
+  <p>An exercise that already has workout records (or is planned in a program) cannot be deleted.</p>
+</hgroup>
+
+<p><a href="{{ url_for('exercises.create') }}" role="button">+ New exercise</a></p>
+
+{% if exercises %}
+<div class="table-wrap">
+  <table class="striped">
+    <thead>
+      <tr><th>Name</th><th>Category</th><th>Unit</th><th>Workout records</th><th>In programs</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for e in exercises %}
+      <tr>
+        <td>{{ e.name }}</td>
+        <td>{{ e.category }}</td>
+        <td>{{ e.unit }}</td>
+        <td>{{ e.workout_count }}</td>
+        <td>{{ e.program_count }}</td>
+        <td class="actions">
+          <a href="{{ url_for('exercises.edit', exercise_id=e.id) }}">Edit</a>
+          {{ delete_button(url_for('exercises.delete', exercise_id=e.id), "Delete the exercise '" ~ e.name ~ "'?") }}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <p>No exercises yet.</p>
+{% endif %}
+{% endblock %}

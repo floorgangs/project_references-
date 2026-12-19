@@ -94,4 +94,101 @@ có ghi thêm **file liên quan**, để bạn sửa đúng chỗ nếu muốn �
 
 ---
 
-<!-- Các mục của từng tính năng (A → I) được bổ sung ở mỗi giai đoạn. -->
+## A. Ghi buổi tập
+
+### A.1 "Xem" bản ghi là trang danh sách
+
+- **Yêu cầu gốc:** "Thêm, xem, sửa, xóa bản ghi tập."
+- **Cách hiểu:** Một bản ghi chỉ có 7 trường, nên trang chi tiết riêng cho từng bản ghi không cho thêm thông tin gì.
+- **Lựa chọn:** "Xem" là trang danh sách `/workouts/`: mỗi dòng hiện đủ mọi trường (ngày, bài, hiệp × lần, program,
+  test, ghi chú). Muốn xem kỹ hay sửa thì bấm *Edit*.
+- **Lý do:** Ít trang hơn mà không mất thông tin.
+
+### A.2 Mọi hiệp của một bản ghi có cùng số lần
+
+- **Yêu cầu gốc:** Bảng `workouts` có `sets` và `reps`.
+- **Cách hiểu:** Một bản ghi "3 × 12" nghĩa là 3 hiệp, mỗi hiệp 12 lần. Không ghi được kiểu "12, 10, 8".
+- **Lựa chọn:** Giữ đúng mô hình đề xuất. Muốn ghi các hiệp khác nhau thì thêm nhiều bản ghi cùng ngày.
+- **Lý do:** Bám sát đề bài. Kỷ lục (PR) = `reps` lớn nhất (xem mục B).
+
+### A.3 Không cho ghi ngày trong tương lai; có giới hạn trên
+
+- **Yêu cầu gốc:** "số hiệp và số lần phải > 0, ngày là bắt buộc."
+- **Cách hiểu:** Đề bài không nói tới ngày tương lai hay số quá lớn.
+- **Lựa chọn:** Từ chối ngày sau hôm nay. Số hiệp tối đa 100, số lần/giây tối đa 10000 (số nguyên). Ghi chú tối đa 1000 ký tự.
+- **Lý do:** Ghi buổi tập là ghi việc *đã làm*. Bản ghi ở tương lai sẽ làm sai heatmap và streak.
+  Giới hạn trên giúp bắt lỗi gõ nhầm (vd. 300 hiệp thay vì 3).
+
+### A.4 Kiểm tra dữ liệu ở server, không để trình duyệt chặn trước
+
+- **Yêu cầu gốc:** "Báo lỗi bằng flash message."
+- **Cách hiểu:** Nếu form có `required`/`min`, trình duyệt sẽ tự chặn và hiện bong bóng báo lỗi của nó, nên bạn sẽ
+  không bao giờ thấy flash message khi thử bằng tay.
+- **Lựa chọn:** Form có thuộc tính `novalidate`. Ô nhập vẫn là `type="number"`/`type="date"` cho tiện gõ,
+  nhưng mọi kiểm tra là ở server, và lỗi hiện bằng flash.
+- **Lý do:** Bạn kiểm tra được đúng tiêu chí "báo lỗi bằng flash, giữ lại dữ liệu đã nhập".
+
+### A.5 Ô chọn program chỉ hiện program đang chạy
+
+- **Yêu cầu gốc:** "program (tùy chọn)".
+- **Lựa chọn:** Dropdown chỉ liệt kê program có `status = active`. Khi sửa một bản ghi cũ đã gắn với program đã xong,
+  program đó vẫn hiện (kèm chữ "completed") để không bị mất liên kết.
+- **Lý do:** Tránh gắn nhầm bản ghi mới vào program đã kết thúc.
+
+### A.6 Danh sách: 50 dòng mỗi trang, bộ lọc sai thì bỏ qua
+
+- **Yêu cầu gốc:** "Danh sách lọc được theo bài tập và khoảng ngày, mới nhất nằm trên cùng."
+- **Lựa chọn:** Sắp theo ngày giảm dần, cùng ngày thì bản ghi nhập sau nằm trên. Mỗi trang 50 dòng. Giá trị lọc sai định dạng
+  (vd. ngày gõ sai) bị bỏ qua. "Từ ngày" sau "Đến ngày" thì hiện thông báo.
+- **Lý do:** Dữ liệu demo có khoảng 470 bản ghi, hiện hết trên một trang sẽ rất dài.
+
+### A.7 Quản lý bài tập
+
+- **Yêu cầu gốc:** "thêm, sửa. Không cho xóa bài đã có dữ liệu tập, và báo rõ lý do."
+- **Lựa chọn:**
+  - Xóa **được** bài chưa có dữ liệu (đề bài chỉ cấm xóa bài *đã có* dữ liệu). Bài đang nằm trong một program
+    cũng không xóa được, và có thông báo lý do riêng.
+  - Tên bài không phân biệt hoa thường ("Push-up" trùng với "push-up").
+  - **Không cho đổi đơn vị** (reps ↔ seconds) khi bài đã có dữ liệu, vì 30 "lần" cũ sẽ bị hiểu thành 30 "giây".
+  - Database mới (không chạy demo) **không có sẵn bài tập nào**. Form ghi buổi tập sẽ nhắc bạn thêm bài trước.
+- **Lý do:** Bảo toàn ý nghĩa của dữ liệu cũ. Danh sách bài tập là của riêng bạn nên không tạo sẵn.
+
+---
+
+## I. Dữ liệu
+
+### I.1 File CSV xuất ra
+
+- **Yêu cầu gốc:** "route xuất toàn bộ bản ghi tập ra file CSV."
+- **Lựa chọn:** `/workouts/export.csv`, theo thứ tự thời gian tăng dần. Các cột: `date, exercise, category, unit, sets,
+  reps_or_seconds, is_test, program, note`. File mã hóa **UTF-8 có BOM**.
+- **Lý do:** Có BOM thì Excel trên Windows mới hiện đúng tiếng Việt trong ghi chú. Không có BOM, Excel đọc file theo bảng mã
+  ANSI và chữ có dấu sẽ bị lỗi.
+
+### I.2 Sao lưu chỉ gồm database
+
+- **Yêu cầu gốc:** "`backup.py`: sao lưu bằng hàm `backup()` của sqlite3, lưu vào `backups/calilog-YYYY-MM-DD-HHMM.db`."
+- **Lựa chọn:** Làm đúng như vậy. Hai lần chạy trong cùng một phút sẽ ghi đè lên cùng một file.
+  **Ảnh trong `instance/uploads/` không được sao lưu.**
+- **Lý do:** Hàm `backup()` của sqlite3 chỉ chép database. Muốn giữ cả ảnh thì chép thêm thư mục `instance/uploads/`.
+
+---
+
+## Dữ liệu demo (mục 4)
+
+### D.1 Cách `seed_demo.py` chạy
+
+- **Lựa chọn:**
+  - Nếu database đã có dữ liệu (bản ghi tập, program, cân nặng, kết quả test hoặc ảnh), script **từ chối chạy**.
+    Thêm `--force` để xóa database và tạo lại.
+  - Ngày tháng tính lùi từ hôm nay, nên chạy lúc nào cũng có dữ liệu "gần đây". Số ngẫu nhiên có hạt giống cố định (42).
+  - Bản ghi tập kéo dài 35 tuần (khoảng 8 tháng), 3–4 buổi/tuần. Có 3 tuần nghỉ hẳn và 3 tuần chỉ tập 2 buổi,
+    nên streak bị đứt vài lần.
+  - Ba program demo được tạo **cùng lúc với bản ghi tập**, vì lịch tập (buổi nào thuộc program nào, ngày nào là test day)
+    phụ thuộc vào chúng: *Pull-up Foundations* (đã xong, tiến bộ rõ), *Handstand & Core Block* (đã xong, gần như
+    không tiến bộ) và *Push Strength* (đang chạy, bắt đầu 3 tuần trước).
+- **Lý do:** Không vô tình trộn dữ liệu giả vào dữ liệu thật. Chạy lại cho cùng kết quả thì dễ đối chiếu.
+
+---
+
+<!-- Các mục B → H được bổ sung ở các giai đoạn sau. -->

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CaliLog{% endblock %} · CaliLog</title>
+  {# Pico.css qua CDN, ghim phiên bản + mã kiểm tra toàn vẹn (SRI) #}
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.1.1/css/pico.min.css"
+        integrity="sha384-L1dWfspMTHU/ApYnFiMz2QID/PlP1xCW9visvBdbEkOLkSSWsP6ZJWhPw6apiXxU"
+        crossorigin="anonymous">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <header class="container">
+    <nav>
+      <ul>
+        <li><a href="{{ url_for('dashboard.index') }}" class="brand"><strong>CaliLog</strong></a></li>
+      </ul>
+      <ul>
+        <li><a href="{{ url_for('dashboard.index') }}" {% if active_page == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a></li>
+        <li>
+          <details class="dropdown">
+            <summary {% if active_page == 'workouts' %}aria-current="page"{% endif %}>Workouts</summary>
+            <ul dir="rtl">
+              <li><a href="{{ url_for('workouts.create') }}">Log workout</a></li>
+              <li><a href="{{ url_for('workouts.index') }}">All workouts</a></li>
+              <li><a href="{{ url_for('exercises.index') }}">Exercises</a></li>
+              <li><a href="{{ url_for('workouts.export_csv') }}">Export CSV</a></li>
+            </ul>
+          </details>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}" role="alert">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="container">
+    <small class="muted">CaliLog: personal calisthenics log (prototype)</small>
+  </footer>
+
+  {% if use_charts %}
+    {# Chart.js chỉ tải ở trang có biểu đồ #}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"
+            integrity="sha384-15+MaZPOQzB6LgzespevqKOM2SRE6r5627BhWsFOtm0OQQS0adbw35Gsmt3mxPVE"
+            crossorigin="anonymous"></script>
+    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+  {% endif %}
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

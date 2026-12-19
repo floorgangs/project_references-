@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Not found{% endblock %}
+{% block content %}
+<h1>Not found (404)</h1>
+<p>The page or record you asked for does not exist. It may have been deleted.</p>
+<p><a href="{{ url_for('dashboard.index') }}">Back to the dashboard</a></p>
+{% endblock %}

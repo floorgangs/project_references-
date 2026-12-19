@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "macros.html" import delete_button %}
+{% set active_page = "workouts" %}
+{% block title %}Workouts{% endblock %}
+
+{% block content %}
+<hgroup>
+  <h1>Workouts</h1>
+  <p>{{ total }} record{{ "" if total == 1 else "s" }}{% if filters.exercise_id or filters.date_from or filters.date_to %} matching the filter{% endif %}, newest first.</p>
+</hgroup>
+
+<p>
+  <a href="{{ url_for('workouts.create') }}" role="button">+ Log workout</a>
+  <a href="{{ url_for('workouts.export_csv') }}" role="button" class="secondary outline">Export CSV</a>
+</p>
+
+<form method="get" action="{{ url_for('workouts.index') }}" class="filter-row">
+  <label>Exercise
+    <select name="exercise_id">
+      <option value="">All exercises</option>
+      {% for e in exercises %}
+        <option value="{{ e.id }}" {% if filters.exercise_id == e.id %}selected{% endif %}>{{ e.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>From
+    <input type="date" name="date_from" value="{{ filters.date_from or '' }}">
+  </label>
+  <label>To
+    <input type="date" name="date_to" value="{{ filters.date_to or '' }}">
+  </label>
+  <div class="filter-buttons">
+    <button type="submit">Filter</button>
+    <a href="{{ url_for('workouts.index') }}">Clear</a>
+  </div>
+</form>
+
+{% if workouts %}
+<div class="table-wrap">
+  <table class="striped">
+    <thead>
+      <tr><th>Date</th><th>Exercise</th><th>Sets × reps / seconds</th><th>Program</th><th>Note</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for w in workouts %}
+      <tr>
+        <td>{{ w.date }}</td>
+        <td>{{ w.exercise_name }}{% if w.is_test %} <mark>test</mark>{% endif %}</td>
+        <td>{{ w.sets }} × {{ w.reps }} {{ w.unit|unit_short }}</td>
+        <td>{{ w.program_name or "" }}</td>
+        <td class="note">{{ w.note or "" }}</td>
+        <td class="actions">
+          <a href="{{ url_for('workouts.edit', workout_id=w.id, next=request.full_path) }}">Edit</a>
+          {{ delete_button(url_for('workouts.delete', workout_id=w.id), "Delete this workout record?", next=request.full_path) }}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if total_pages > 1 %}
+<nav class="pagination" aria-label="Pagination">
+  {% if page > 1 %}
+    <a href="{{ url_for('workouts.index', page=page - 1, exercise_id=filters.exercise_id, date_from=filters.date_from, date_to=filters.date_to) }}">← Newer</a>
+  {% endif %}
+  <span>Page {{ page }} of {{ total_pages }}</span>
+  {% if page < total_pages %}
+    <a href="{{ url_for('workouts.index', page=page + 1, exercise_id=filters.exercise_id, date_from=filters.date_from, date_to=filters.date_to) }}">Older →</a>
+  {% endif %}
+</nav>
+{% endif %}
+
+{% else %}
+  <p>No workouts found. <a href="{{ url_for('workouts.create') }}">Log a workout</a>.</p>
+{% endif %}
+{% endblock %}

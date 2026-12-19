@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% set active_page = "workouts" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+
+{% if not exercises %}
+  <p>You have no exercises yet. <a href="{{ url_for('exercises.create') }}">Add an exercise</a> first.</p>
+{% else %}
+{# novalidate: để server kiểm tra và báo lỗi bằng flash message (trình duyệt không chặn trước) #}
+<form method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="next" value="{{ next_url }}">
+
+  <div class="grid">
+    <label>Date
+      <input type="date" name="date" value="{{ form.get('date') or '' }}" max="{{ today_iso }}">
+    </label>
+    <label>Exercise
+      <select name="exercise_id" data-unit-label="reps-label">
+        <option value="">Choose an exercise…</option>
+        {% for e in exercises %}
+          <option value="{{ e.id }}" data-unit="{{ e.unit }}"
+                  {% if (form.get('exercise_id') or '')|string == e.id|string %}selected{% endif %}>{{ e.name }} ({{ e.unit }})</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <div class="grid">
+    <label>Sets
+      <input type="number" name="sets" min="1" max="100" step="1" inputmode="numeric" value="{{ form.get('sets') or '' }}">
+    </label>
+    <label><span id="reps-label">{{ reps_label }}</span>
+      <input type="number" name="reps" min="1" max="10000" step="1" inputmode="numeric" value="{{ form.get('reps') or '' }}">
+    </label>
+  </div>
+
+  <label>Program (optional)
+    <select name="program_id">
+      <option value="">No program</option>
+      {% for p in programs %}
+        <option value="{{ p.id }}" {% if (form.get('program_id') or '')|string == p.id|string %}selected{% endif %}>{{ p.name }}{% if p.status == 'completed' %} (completed){% endif %}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>
+    <input type="checkbox" name="is_test" value="1" {% if (form.get('is_test') or '')|string == '1' %}checked{% endif %}>
+    Test day: this was a max-effort test (used as a program baseline / final result)
+  </label>
+
+  <label>Note
+    <textarea name="note" rows="2" maxlength="1000">{{ form.get('note') or '' }}</textarea>
+  </label>
+
+  <div class="form-actions">
+    <button type="submit">Save</button>
+    <a href="{{ next_url or url_for('workouts.index') }}" class="secondary">Cancel</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

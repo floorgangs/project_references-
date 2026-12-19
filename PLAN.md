@@ -5,7 +5,7 @@
 
 ## Trạng thái
 
-- Giai đoạn hiện tại: **0, lên kế hoạch**
+- Giai đoạn hiện tại: **2, dashboard + heatmap + bảng kỷ lục** (giai đoạn 0–1 đã xong)
 - Lần cập nhật gần nhất: 2026-12-19
 
 ## Quy ước chung
@@ -22,8 +22,8 @@
 
 ## Các giai đoạn
 
-- [ ] **0. Kế hoạch**: `PLAN.md`, `ASSUMPTIONS.md`, `git init`, `.gitignore`, `.venv`
-- [ ] **1. Ghi buổi tập + danh sách bài tập**
+- [x] **0. Kế hoạch**: `PLAN.md`, `ASSUMPTIONS.md`, `git init`, `.gitignore`, `.venv`
+- [x] **1. Ghi buổi tập + danh sách bài tập**
   - `app.py`, `db.py`, `schema.sql` (toàn bộ bảng), `init_db.py`, `requirements.txt`
   - Blueprint `workouts`: CRUD bản ghi tập, lọc theo bài tập và khoảng ngày, phân trang, xóa bằng POST, 404
   - Blueprint `exercises`: thêm, sửa, chặn xóa khi đã có dữ liệu
@@ -64,3 +64,8 @@
 ## Ghi chú tiến độ
 
 (Mỗi giai đoạn xong sẽ ghi 1–2 dòng ở đây: đã làm gì, test nào đã chạy.)
+
+- **GĐ 0:** kế hoạch, giả định ban đầu, `git init`. Làm trong `D:\Projects\calilog` vì `D:\Projects` không trống.
+- **GĐ 1:** CRUD bản ghi tập + bài tập, CSV, `backup.py`, `init_db.py`, `seed_demo.py` (bài tập, 3 program,
+  khoảng 470 bản ghi). 24 test qua. Chạy thử server: các trang trả về 200, id không tồn tại trả về 404, POST thiếu
+  token CSRF bị từ chối (400), POST có token thì lưu được (tiếng Việt lưu đúng).

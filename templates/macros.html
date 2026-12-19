@@ -1,0 +1,10 @@
+{# macros.html: đoạn HTML dùng lại nhiều lần. #}
+
+{# Nút xóa: một form POST nhỏ có token CSRF; app.js hỏi xác nhận trước khi gửi (data-confirm). #}
+{% macro delete_button(action, confirm_text, next=None, label="Delete") %}
+<form method="post" action="{{ action }}" class="inline-form" data-confirm="{{ confirm_text }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  <button type="submit" class="secondary outline">{{ label }}</button>
+</form>
+{% endmacro %}

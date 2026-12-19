@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% set active_page = "workouts" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+
+<form method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label>Name
+    <input type="text" name="name" maxlength="60" value="{{ form.get('name') or '' }}">
+  </label>
+
+  <div class="grid">
+    <label>Category
+      <select name="category">
+        {% for c in CATEGORIES %}
+          <option value="{{ c }}" {% if form.get('category') == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    {% if unit_locked %}
+      {# Bài đã có dữ liệu: giữ nguyên đơn vị (gửi kèm giá trị cũ, server vẫn kiểm tra lại) #}
+      <label>Unit
+        <input type="text" value="{{ exercise.unit }}" disabled>
+        <input type="hidden" name="unit" value="{{ exercise.unit }}">
+        <small>Locked: this exercise already has {{ exercise.workout_count }} workout records.</small>
+      </label>
+    {% else %}
+      <label>Unit
+        <select name="unit">
+          <option value="reps" {% if form.get('unit') == 'reps' %}selected{% endif %}>reps (number of repetitions)</option>
+          <option value="seconds" {% if form.get('unit') == 'seconds' %}selected{% endif %}>seconds (holds, timed work)</option>
+        </select>
+      </label>
+    {% endif %}
+  </div>
+
+  <div class="form-actions">
+    <button type="submit">Save</button>
+    <a href="{{ url_for('exercises.index') }}" class="secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}
