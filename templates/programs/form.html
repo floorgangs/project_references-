@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% set active_page = "programs" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+
+<form method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label>Name
+    <input type="text" name="name" maxlength="80" value="{{ form.get('name') or '' }}">
+  </label>
+
+  <label>Goal
+    <textarea name="goal" rows="2" maxlength="500">{{ form.get('goal') or '' }}</textarea>
+  </label>
+
+  <div class="grid">
+    <label>Start date
+      <input type="date" name="start_date" value="{{ form.get('start_date') or '' }}">
+    </label>
+    <label>Duration (weeks)
+      <input type="number" name="duration_weeks" min="1" max="52" step="1" value="{{ form.get('duration_weeks') or '' }}">
+    </label>
+    <label>Sessions per week
+      <input type="number" name="sessions_per_week" min="1" max="7" step="1" value="{{ form.get('sessions_per_week') or '' }}">
+    </label>
+  </div>
+  <p class="muted note-text">The end date is calculated automatically: start date + weeks × 7 − 1 day
+    (the start date is day 1).</p>
+
+  <div class="form-actions">
+    <button type="submit">Save</button>
+    <a href="{{ url_for('programs.detail', program_id=program.id) if program else url_for('programs.index') }}" class="secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

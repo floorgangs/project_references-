@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% from "macros.html" import delete_button %}
+{% set active_page = "programs" %}
+{% set use_charts = true %}
+{% set p = s.program %}
+{% block title %}{{ p.name }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <hgroup>
+    <h1>{{ p.name }}</h1>
+    <p><span class="badge">{{ s.status_label }}</span> {{ p.goal or "" }}</p>
+  </hgroup>
+</div>
+
+<p>
+  <a href="{{ url_for('workouts.create', program_id=p.id, next=url_for('programs.detail', program_id=p.id)) }}" role="button">+ Log workout for this program</a>
+  {% if s.is_finished %}
+    <a href="{{ url_for('programs.report', program_id=p.id) }}" role="button" class="contrast">View end-of-program report</a>
+  {% endif %}
+</p>
+
+<article>
+  <header><strong>Schedule and progress</strong></header>
+  <p>
+    {{ s.start }} → {{ s.end }} <span class="muted">(end date calculated)</span> ·
+    {{ p.duration_weeks }} weeks · {{ p.sessions_per_week }} sessions per week
+    {% if s.finished and s.finished < s.end %}· <strong>finished early on {{ s.finished }}</strong>{% endif %}
+  </p>
+  <p class="progress-label"><strong>Day {{ s.day_x }} of {{ s.total_days }}</strong> ({{ s.progress_pct }}%)</p>
+  <progress value="{{ s.day_x }}" max="{{ s.total_days }}" aria-label="Program progress"></progress>
+
+  <div class="stat-cards">
+    <div>
+      <span class="muted">Adherence to date</span>
+      <strong>{{ s.adherence_to_date|percent }}</strong>
+      <small class="muted">{{ s.done_to_date }} sessions done of ~{{ s.planned_to_date }} planned so far</small>
+    </div>
+    <div>
+      <span class="muted">Adherence, whole program</span>
+      <strong>{{ s.adherence_total|percent }}</strong>
+      <small class="muted">{{ s.done_total }} of {{ s.planned_total }} planned sessions</small>
+    </div>
+  </div>
+  <p class="muted note-text">A session is a day with at least one workout linked to this program. "Planned so far" grows
+    in proportion to the days elapsed ({{ p.sessions_per_week }} per 7 days).</p>
+</article>
+
+<article>
+  <header><strong>Planned exercises</strong></header>
+  {% if planned %}
+  <div class="table-wrap">
+    <table class="striped">
+      <thead><tr><th>Exercise</th><th>Target</th><th></th></tr></thead>
+      <tbody>
+      {% for item in planned %}
+        <tr>
+          <td>{{ item.name }}</td>
+          <td>{{ item.target_sets }} × {{ item.target_reps }} {{ item.unit|unit_short }}</td>
+          <td class="actions">
+            <a href="{{ url_for('workouts.create', program_id=p.id, exercise_id=item.exercise_id, sets=item.target_sets, reps=item.target_reps, next=url_for('programs.detail', program_id=p.id)) }}">Log</a> ·
+            <a href="{{ url_for('workouts.create', program_id=p.id, exercise_id=item.exercise_id, sets=1, is_test=1, next=url_for('programs.detail', program_id=p.id)) }}">Log test</a> ·
+            <a href="{{ url_for('programs.edit_exercise', program_id=p.id, item_id=item.id) }}">Edit</a>
+            {{ delete_button(url_for('programs.delete_exercise', program_id=p.id, item_id=item.id), "Remove " ~ item.name ~ " from this program?", label="Remove") }}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">No exercises planned yet. Add them one at a time below.</p>
+  {% endif %}
+
+  {% if exercise_choices %}
+  <form method="post" action="{{ url_for('programs.add_exercise', program_id=p.id) }}" class="filter-row" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Exercise
+      <select name="exercise_id">
+        <option value="">Choose…</option>
+        {% for e in exercise_choices %}
+          <option value="{{ e.id }}" {% if (add_form.get('exercise_id') or '')|string == e.id|string %}selected{% endif %}>{{ e.name }} ({{ e.unit }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Target sets
+      <input type="number" name="target_sets" min="1" max="100" value="{{ add_form.get('target_sets') or '' }}">
+    </label>
+    <label>Target reps / seconds
+      <input type="number" name="target_reps" min="1" max="10000" value="{{ add_form.get('target_reps') or '' }}">
+    </label>
+    <div class="filter-buttons"><button type="submit">Add to plan</button></div>
+  </form>
+  {% endif %}
+</article>
+
+<article>
+  <header>
+    <strong>Test days</strong>
+    <span class="muted">records marked "test"; per exercise, the first test is the baseline and the last test is the final result</span>
+  </header>
+  {% if tests %}
+  <div class="table-wrap">
+    <table class="striped">
+      <thead><tr><th>Date</th><th>Exercise</th><th>Result</th></tr></thead>
+      <tbody>
+      {% for t in tests %}
+        <tr><td>{{ t.date }}</td><td>{{ t.name }}</td><td>{{ t.reps }} {{ t.unit|unit_short }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">No test yet. Use "Log test" next to an exercise at the start and at the end of the program.</p>
+  {% endif %}
+</article>
+
+<article>
+  <header><strong>Training volume per week</strong> <span class="muted">total sets of workouts linked to this program</span></header>
+  <div class="chart-box small">
+    <canvas id="volume-chart" role="img" aria-label="Bar chart: total sets in each week of the program"></canvas>
+  </div>
+  <details>
+    <summary>Show this data as a table</summary>
+    <table class="striped">
+      <thead><tr>{% for label in s.volume.labels %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+      <tbody><tr>{% for value in s.volume.data %}<td>{{ value }}</td>{% endfor %}</tr></tbody>
+    </table>
+  </details>
+</article>
+
+<article>
+  <header><strong>Recent workouts in this program</strong></header>
+  {% if recent %}
+  <div class="table-wrap">
+    <table class="striped">
+      <thead><tr><th>Date</th><th>Exercise</th><th>Sets × reps / seconds</th><th>Note</th></tr></thead>
+      <tbody>
+      {% for w in recent %}
+        <tr>
+          <td>{{ w.date }}</td>
+          <td>{{ w.name }}{% if w.is_test %} <mark>test</mark>{% endif %}</td>
+          <td>{{ w.sets }} × {{ w.reps }} {{ w.unit|unit_short }}</td>
+          <td class="note">{{ w.note or "" }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">No workout linked to this program yet.</p>
+  {% endif %}
+</article>
+
+<div class="danger-zone">
+  <a href="{{ url_for('programs.edit', program_id=p.id) }}" role="button" class="secondary outline">Edit program</a>
+  {% if p.status != "completed" and s.has_started %}
+    <form method="post" action="{{ url_for('programs.finish', program_id=p.id) }}" class="inline-form"
+          data-confirm="Finish this program now? The end-of-program report will open.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="contrast">Finish program</button>
+    </form>
+  {% endif %}
+  {{ delete_button(url_for('programs.delete', program_id=p.id), "Delete this program? Its workout records are kept but unlinked.", label="Delete program") }}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  CaliCharts.bar("volume-chart", {{ s.volume|tojson }}, "Sets");
+</script>
+{% endblock %}

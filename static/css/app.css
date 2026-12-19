@@ -45,6 +45,8 @@ td.note { max-width: 22rem; overflow-wrap: anywhere; color: var(--ink-secondary)
 }
 
 /* ---- Form ---- */
+/* Pico cho nút submit rộng 100%; ở đây nút chỉ rộng vừa chữ */
+button[type=submit] { width: auto; }
 .form-actions { display: flex; gap: 1rem; align-items: center; }
 .form-actions button { margin-bottom: 0; }
 
@@ -148,3 +150,36 @@ article > header { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items
   color: var(--ink-secondary);
 }
 .stat-line strong { color: #191919; font-size: 1.15rem; margin: 0 .15rem; }
+
+/* ---- Program ---- */
+.badge {
+  display: inline-block;
+  padding: .05rem .5rem;
+  margin-right: .4rem;
+  border: 1px solid #c2c2c2;
+  border-radius: 999px;
+  font-size: .8rem;
+  color: #191919;
+}
+.progress-label { margin-bottom: .25rem; }
+.progress-cell progress { margin: .25rem 0 0; }
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.stat-cards > div {
+  display: flex;
+  flex-direction: column;
+  padding: .75rem 1rem;
+  border: 1px solid rgba(11, 11, 11, .1);
+  border-radius: var(--pico-border-radius);
+}
+.stat-cards strong { font-size: 1.6rem; color: #191919; }
+.delta-up   { color: #006c10; }
+.delta-down { color: #b3261e; }
+.stars { color: #191919; letter-spacing: .05em; }
+.inline-choice { display: inline-flex; gap: .35rem; align-items: center; margin-right: 1.25rem; }
+.danger-zone { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: 1rem 0 2rem; }
+.danger-zone [role=button], .danger-zone button { margin: 0; }

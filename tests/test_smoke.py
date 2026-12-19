@@ -16,12 +16,16 @@ TEMPORARY_REDIRECTS = set()
 
 def ids_for_url(conn):
     """Một giá trị có thật cho từng tham số xuất hiện trong URL (vd. <int:workout_id>)."""
-    def first(sql):
-        return conn.execute(sql).fetchone()[0]
+    def first(sql, params=()):
+        return conn.execute(sql, params).fetchone()[0]
 
+    # Dùng program đã xong để trang báo cáo cuối đợt cũng trả về 200
+    program_id = first("SELECT MIN(id) FROM programs WHERE status = 'completed'")
     return {
         "workout_id": first("SELECT MIN(id) FROM workouts"),
         "exercise_id": first("SELECT MIN(id) FROM exercises"),
+        "program_id": program_id,
+        "item_id": first("SELECT MIN(id) FROM program_exercises WHERE program_id = ?", (program_id,)),
     }
 
 

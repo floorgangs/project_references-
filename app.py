@@ -10,7 +10,7 @@ from flask import Flask, render_template
 from flask_wtf.csrf import CSRFError, CSRFProtect
 
 import db
-from blueprints import dashboard, exercises, workouts
+from blueprints import dashboard, exercises, programs, workouts
 from constants import CATEGORIES
 
 csrf = CSRFProtect()
@@ -56,6 +56,7 @@ def create_app(test_config=None):
     app.register_blueprint(dashboard.bp)
     app.register_blueprint(workouts.bp)
     app.register_blueprint(exercises.bp)
+    app.register_blueprint(programs.bp)
 
     register_error_handlers(app)
     register_template_helpers(app)
@@ -85,6 +86,16 @@ def register_template_helpers(app):
     def unit_short(unit):
         # Viết tắt đơn vị khi hiển thị: "seconds" → "s".
         return "s" if unit == "seconds" else unit
+
+    @app.template_filter("percent")
+    def percent(value):
+        # Hiện phần trăm làm tròn: 91.4 → "91%"; không có số liệu (None) → "—".
+        return "—" if value is None else f"{value:.0f}%"
+
+    @app.template_filter("signed")
+    def signed(value, suffix=""):
+        # Hiện số kèm dấu: 4 → "+4", -2.5 → "-2.5", 66.7 → "+66.7%" (với suffix="%").
+        return "—" if value is None else f"{value:+g}{suffix}"
 
     @app.context_processor
     def inject_globals():

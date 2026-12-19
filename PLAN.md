@@ -5,7 +5,7 @@
 
 ## Trạng thái
 
-- Giai đoạn hiện tại: **3, program** (giai đoạn 0–2 đã xong)
+- Giai đoạn hiện tại: **4, chỉ số cơ thể + ảnh** (giai đoạn 0–3 đã xong)
 - Lần cập nhật gần nhất: 2026-12-19
 
 ## Quy ước chung
@@ -36,7 +36,7 @@
   - `services/records.py` (PR, flash "🏆 New PR")
   - Biểu đồ số hiệp mỗi tuần theo nhóm bài (Chart.js)
   - Test: streak, mức màu heatmap
-- [ ] **3. Program**
+- [x] **3. Program**
   - Blueprint `programs`: CRUD program, bài dự kiến, ghi buổi tập từ trang program
   - `services/program_report.py`: tiến độ "Day X of Y", tỷ lệ tuân thủ, mốc test, báo cáo cuối đợt
   - Form chấm điểm, nhận xét, Keep / Adjust / Drop; danh sách so sánh có sắp xếp
@@ -71,3 +71,5 @@
   token CSRF bị từ chối (400), POST có token thì lưu được (tiếng Việt lưu đúng).
 - **GĐ 2:** dashboard (heatmap 7×53, chọn năm, dòng thống kê, streak theo tuần, PR + flash, biểu đồ cột chồng theo nhóm).
   58 test qua. Đã chụp màn hình bằng Edge headless để kiểm tra bố cục; `node --check` cho các file JS.
+- **GĐ 3:** program (CRUD, bài dự kiến, Day X of Y, tuân thủ, test day, báo cáo + tự đánh giá, bảng so sánh
+  sắp xếp được). 88 test qua. Đã chụp màn hình danh sách, chi tiết, báo cáo; sửa nút submit bị Pico kéo rộng 100%.

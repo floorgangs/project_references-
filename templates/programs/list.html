@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% set active_page = "programs" %}
+{% block title %}Programs{% endblock %}
+
+{# Tiêu đề cột bấm được để sắp xếp: bấm lần nữa thì đảo chiều #}
+{% macro sort_header(column, label) %}
+  {% set is_current = sort == column %}
+  {% set next_dir = "asc" if is_current and direction == "desc" else "desc" %}
+  <th {% if is_current %}aria-sort="{{ 'descending' if direction == 'desc' else 'ascending' }}"{% endif %}>
+    <a href="{{ url_for('programs.index', sort=column, dir=next_dir) }}">{{ label }}{% if is_current %} {{ "▼" if direction == "desc" else "▲" }}{% endif %}</a>
+  </th>
+{% endmacro %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Programs</h1>
+  <a href="{{ url_for('programs.create') }}" role="button">+ New program</a>
+</div>
+
+<h2>Running</h2>
+{% if running %}
+<div class="table-wrap">
+  <table class="striped">
+    <thead>
+      <tr><th>Program</th><th>Dates</th><th>Progress</th><th>Adherence to date</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+    {% for s in running %}
+      <tr>
+        <td><a href="{{ url_for('programs.detail', program_id=s.program.id) }}">{{ s.program.name }}</a></td>
+        <td>{{ s.start }} → {{ s.end }}</td>
+        <td class="progress-cell">
+          Day {{ s.day_x }} of {{ s.total_days }} ({{ s.progress_pct }}%)
+          <progress value="{{ s.day_x }}" max="{{ s.total_days }}"></progress>
+        </td>
+        <td>{{ s.adherence_to_date|percent }} <span class="muted">({{ s.done_to_date }} of ~{{ s.planned_to_date }} sessions)</span></td>
+        <td>{{ s.status_label }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <p class="muted">No running program. <a href="{{ url_for('programs.create') }}">Start one</a>.</p>
+{% endif %}
+
+<h2>Completed programs: which one worked best?</h2>
+<p class="muted note-text">
+  Click a column title to sort. <strong>Adherence</strong> = sessions done ÷ sessions planned for the whole program.
+  <strong>Avg improvement</strong> = average % change between the first and the last test of each planned exercise.
+</p>
+{% if completed %}
+<div class="table-wrap">
+  <table class="striped">
+    <thead>
+      <tr>
+        {{ sort_header("name", "Program") }}
+        {{ sort_header("start", "Period") }}
+        {{ sort_header("rating", "Rating") }}
+        {{ sort_header("adherence", "Adherence") }}
+        {{ sort_header("improvement", "Avg improvement") }}
+        <th>Decision</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for s in completed %}
+      <tr>
+        <td><a href="{{ url_for('programs.report', program_id=s.program.id) }}">{{ s.program.name }}</a></td>
+        <td>{{ s.start }} → {{ s.finished or s.end }}</td>
+        <td>
+          {% if s.program.rating %}{{ s.program.rating }}/5 <span class="stars" aria-hidden="true">{{ "★" * s.program.rating }}{{ "☆" * (5 - s.program.rating) }}</span>
+          {% else %}—{% endif %}
+        </td>
+        <td>{{ s.adherence_total|percent }}</td>
+        <td>{{ s.avg_improvement|signed("%") }}</td>
+        <td>{{ (s.program.decision or "—")|capitalize }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <p class="muted">No completed program yet.</p>
+{% endif %}
+{% endblock %}

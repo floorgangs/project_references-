@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% set active_page = "programs" %}
+{% set use_charts = true %}
+{% set p = s.program %}
+{% block title %}Report: {{ p.name }}{% endblock %}
+
+{% block content %}
+<hgroup>
+  <h1>End-of-program report</h1>
+  <p><a href="{{ url_for('programs.detail', program_id=p.id) }}">{{ p.name }}</a> · {{ s.start }} → {{ s.finished or s.end }}
+    {% if s.finished and s.finished < s.end %}(finished early; planned end {{ s.end }}){% endif %}</p>
+</hgroup>
+
+<div class="stat-cards">
+  <div>
+    <span class="muted">Average improvement</span>
+    <strong>{{ s.avg_improvement|signed("%") }}</strong>
+    <small class="muted">mean of the % changes below</small>
+  </div>
+  <div>
+    <span class="muted">Adherence, whole program</span>
+    <strong>{{ s.adherence_total|percent }}</strong>
+    <small class="muted">{{ s.done_total }} of {{ s.planned_total }} planned sessions</small>
+  </div>
+  <div>
+    <span class="muted">Adherence up to {{ "the finish" if s.finished else "the end" }}</span>
+    <strong>{{ s.adherence_to_date|percent }}</strong>
+    <small class="muted">{{ s.done_to_date }} of ~{{ s.planned_to_date }} sessions</small>
+  </div>
+</div>
+
+<article>
+  <header><strong>Baseline vs final test</strong> <span class="muted">first and last test of each planned exercise</span></header>
+  {% if s.comparison %}
+  <div class="table-wrap">
+    <table class="striped">
+      <thead><tr><th>Exercise</th><th>Baseline</th><th>Final</th><th>Change</th><th>Change %</th></tr></thead>
+      <tbody>
+      {% for row in s.comparison %}
+        <tr>
+          <td>{{ row.name }}</td>
+          <td>{% if row.baseline %}{{ row.baseline[1] }} {{ row.unit|unit_short }} <span class="muted">({{ row.baseline[0] }})</span>{% else %}<span class="muted">no test</span>{% endif %}</td>
+          <td>{% if row.final %}{{ row.final[1] }} {{ row.unit|unit_short }} <span class="muted">({{ row.final[0] }})</span>{% else %}<span class="muted">{{ "needs a second test" if row.baseline else "no test" }}</span>{% endif %}</td>
+          <td>{{ row.diff|signed }}</td>
+          <td class="{{ 'delta-up' if row.pct and row.pct > 0 else ('delta-down' if row.pct and row.pct < 0 else '') }}">
+            {% if row.pct is not none %}{{ "▲" if row.pct > 0 else ("▼" if row.pct < 0 else "■") }} {{ row.pct|signed("%") }}{% else %}—{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">This program has no planned exercises, so there is nothing to compare.</p>
+  {% endif %}
+</article>
+
+<article>
+  <header><strong>Training volume per week</strong> <span class="muted">total sets</span></header>
+  <div class="chart-box small">
+    <canvas id="volume-chart" role="img" aria-label="Bar chart: total sets in each week of the program"></canvas>
+  </div>
+  <details>
+    <summary>Show this data as a table</summary>
+    <table class="striped">
+      <thead><tr>{% for label in s.volume.labels %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+      <tbody><tr>{% for value in s.volume.data %}<td>{{ value }}</td>{% endfor %}</tr></tbody>
+    </table>
+  </details>
+</article>
+
+<article>
+  <header><strong>Your review</strong></header>
+  <form method="post" action="{{ url_for('programs.review', program_id=p.id) }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <fieldset>
+      <legend>Rating (1 = poor, 5 = excellent)</legend>
+      {% for n in range(1, 6) %}
+        <label class="inline-choice">
+          <input type="radio" name="rating" value="{{ n }}" {% if (form.get('rating') or '')|string == n|string %}checked{% endif %}> {{ n }}
+        </label>
+      {% endfor %}
+    </fieldset>
+    <fieldset>
+      <legend>Decision</legend>
+      {% for d in decisions %}
+        <label class="inline-choice">
+          <input type="radio" name="decision" value="{{ d }}" {% if form.get('decision') == d %}checked{% endif %}> {{ d|capitalize }}
+        </label>
+      {% endfor %}
+    </fieldset>
+    <label>Review
+      <textarea name="review" rows="4" maxlength="2000" placeholder="What worked, what did not, what to change next time">{{ form.get('review') or '' }}</textarea>
+    </label>
+    <button type="submit">Save review</button>
+  </form>
+</article>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  CaliCharts.bar("volume-chart", {{ s.volume|tojson }}, "Sets");
+</script>
+{% endblock %}

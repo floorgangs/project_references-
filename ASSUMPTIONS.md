@@ -230,6 +230,90 @@ File liên quan: `services/heatmap.py`, `services/streaks.py`, `services/records
 
 ---
 
+## C. Program
+
+File liên quan: `services/program_report.py`, `blueprints/programs.py`.
+
+### C.1 Ngày kết thúc và "Day X of Y"
+
+- **Yêu cầu gốc:** "thời lượng (số tuần)… Ngày kết thúc tự tính." và "Thanh tiến độ dạng 'Day X of Y' kèm %."
+- **Lựa chọn:**
+  - Ngày kết thúc = ngày bắt đầu + số tuần × 7 **− 1**, vì ngày bắt đầu là *Day 1*. Ví dụ bắt đầu 5/1, 6 tuần → kết thúc 15/2.
+  - Y = số tuần × 7. Chưa tới ngày bắt đầu thì *Day 0*. Đã qua ngày kết thúc thì *Day Y*.
+    Bấm "Finish" sớm thì X dừng ở ngày bấm.
+- **Lý do:** Một program 6 tuần bắt đầu thứ Hai thì nên kết thúc vào Chủ nhật của tuần thứ 6.
+
+### C.2 Cách tính tỷ lệ tuân thủ
+
+- **Yêu cầu gốc:** "Tỷ lệ tuân thủ = số buổi đã tập ÷ số buổi dự kiến, tính cả đến hôm nay và cho toàn bộ program."
+- **Cách hiểu:** "Số buổi dự kiến đến hôm nay" có nhiều cách tính: theo tuần trọn, theo tuần đã bắt đầu, hay tỷ lệ theo ngày.
+  "Buổi đã tập" có thể là mọi buổi trong khoảng thời gian đó, hoặc chỉ những buổi gắn với program.
+- **Lựa chọn:**
+  - *Buổi đã tập* = số **ngày khác nhau** có bản ghi **gắn với program này** (`program_id`) và nằm trong
+    [ngày bắt đầu, ngày kết thúc]. Bản ghi không gắn program thì **không tính**, kể cả khi tập đúng thời gian đó.
+  - *Dự kiến đến hôm nay* = số buổi/tuần × số ngày đã qua ÷ 7, **tỷ lệ theo ngày nên có thể là số lẻ**
+    (trên màn hình ghi kiểu "~6.0").
+  - *Dự kiến toàn program* = số buổi/tuần × số tuần.
+  - **Không cắt ở 100%**: tập nhiều hơn dự kiến thì hiện ví dụ 104%.
+- **Lý do:** Tỷ lệ theo ngày thì công bằng ở mọi thời điểm. Nếu tính theo tuần đã bắt đầu, sáng thứ Hai tỷ lệ sẽ tụt hẳn
+  dù bạn chưa bỏ buổi nào. Chỉ tính bản ghi gắn program để đo đúng việc tập *theo program*.
+
+### C.3 Mốc test đầu/cuối
+
+- **Yêu cầu gốc:** "Lần test đầu tiên trong program là mốc ban đầu, lần test cuối cùng là mốc kết thúc."
+- **Cách hiểu:** Chưa rõ "lần test" là theo cả program (một ngày test chung) hay theo từng bài.
+- **Lựa chọn:**
+  - Tính **theo từng bài**: với mỗi bài, bản ghi test (`is_test = 1`, gắn program) có ngày sớm nhất là mốc ban đầu,
+    ngày muộn nhất là mốc kết thúc.
+  - Cùng một ngày có nhiều bản ghi test của một bài thì lấy giá trị lớn nhất.
+  - Mới test 1 ngày thì báo cáo ghi "needs a second test", không tính %.
+  - Báo cáo chỉ so sánh **các bài dự kiến** của program.
+  - Bản ghi test gắn program được tính **dù ngày nằm ngoài** khoảng của program (ví dụ test đầu vào hôm trước ngày bắt đầu).
+  - % thay đổi = (cuối − đầu) ÷ đầu × 100, làm tròn 1 chữ số thập phân.
+- **Lý do:** Tính theo từng bài thì vẫn chạy đúng khi bạn test các bài vào những ngày khác nhau.
+
+### C.4 Khi nào có báo cáo cuối đợt; nút Finish
+
+- **Yêu cầu gốc:** "hiện khi đã qua ngày kết thúc hoặc khi bấm 'Finish program'."
+- **Lựa chọn:**
+  - Bấm **Finish** → `status = completed`, `finished_date` = hôm nay (nếu đã qua ngày kết thúc thì lấy ngày kết thúc),
+    rồi mở báo cáo. Program chưa bắt đầu thì không cho Finish.
+  - Trang báo cáo `/programs/<id>/report` mở được khi `status = completed` **hoặc** hôm nay đã qua ngày kết thúc.
+    Trước thời điểm đó, vào link báo cáo sẽ bị chuyển về trang chi tiết kèm thông báo.
+  - Lưu form tự đánh giá cũng đánh dấu program là `completed`.
+  - Program đã qua ngày kết thúc mà chưa đánh giá vẫn nằm ở mục "Running", với trạng thái "Ended, review pending".
+- **Lý do:** Chỉ program đã được *bạn xác nhận xong* mới vào bảng so sánh. Như vậy không có dòng nào thiếu điểm tự chấm.
+
+### C.5 "Khối lượng tập theo tuần" = tổng số hiệp
+
+- **Yêu cầu gốc:** "biểu đồ khối lượng tập theo tuần."
+- **Cách hiểu:** Khối lượng thường là số hiệp × số lần, nhưng bài tính theo giây (plank) không cộng được với bài tính theo lần.
+- **Lựa chọn:** Khối lượng = **tổng số hiệp** của các bản ghi gắn program, theo tuần của program
+  (W1 = 7 ngày đầu tính từ ngày bắt đầu, không phải tuần lịch).
+- **Lý do:** Số hiệp cộng được giữa mọi bài, và khớp với biểu đồ ở dashboard.
+
+### C.6 Bảng so sánh các program đã xong
+
+- **Yêu cầu gốc:** "so sánh các program đã xong theo điểm tự chấm, tỷ lệ tuân thủ và mức cải thiện trung bình.
+  Sắp xếp được."
+- **Lựa chọn:**
+  - Chỉ gồm program `completed`.
+  - *Mức cải thiện trung bình* = trung bình % thay đổi của các bài dự kiến có đủ 2 mốc test.
+  - *Tuân thủ* = tỷ lệ của toàn program.
+  - Bấm tiêu đề cột để sắp xếp (`?sort=…&dir=…`), xử lý ở server, không cần JavaScript.
+    **Mặc định sắp theo mức cải thiện, giảm dần.** Ô trống luôn nằm cuối.
+- **Lý do:** "Program nào hiệu quả nhất" được trả lời rõ nhất bằng mức cải thiện đo được. Điểm tự chấm là cảm nhận chủ quan.
+
+### C.7 Các điểm nhỏ khác
+
+- Cho phép **nhiều program chạy cùng lúc**. Mỗi bản ghi tập gắn với tối đa 1 program.
+- Ngày bắt đầu được phép ở tương lai (lên kế hoạch trước). Thời lượng từ 1 đến 52 tuần, số buổi mỗi tuần từ 1 đến 7.
+- Trang chi tiết có link **Log** (điền sẵn bài, số hiệp, số lần mục tiêu) và **Log test** (điền sẵn bài, 1 hiệp, đánh dấu test)
+  cho từng bài dự kiến. Lưu xong thì quay lại trang program.
+- Xóa program thì các bản ghi tập vẫn còn (chỉ bỏ liên kết). Các bài dự kiến bị xóa theo.
+
+---
+
 ## I. Dữ liệu
 
 ### I.1 File CSV xuất ra

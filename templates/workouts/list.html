@@ -47,7 +47,7 @@
         <td>{{ w.date }}</td>
         <td>{{ w.exercise_name }}{% if w.is_test %} <mark>test</mark>{% endif %}</td>
         <td>{{ w.sets }} × {{ w.reps }} {{ w.unit|unit_short }}</td>
-        <td>{{ w.program_name or "" }}</td>
+        <td>{% if w.program_id %}<a href="{{ url_for('programs.detail', program_id=w.program_id) }}">{{ w.program_name }}</a>{% endif %}</td>
         <td class="note">{{ w.note or "" }}</td>
         <td class="actions">
           <a href="{{ url_for('workouts.edit', workout_id=w.id, next=request.full_path) }}">Edit</a>
