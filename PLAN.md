@@ -1,0 +1,66 @@
+# PLAN.md: kế hoạch xây prototype CaliLog
+
+> Nếu phiên làm việc bị dừng giữa chừng: đọc mục **Trạng thái** ngay dưới đây để biết
+> đang ở giai đoạn nào, rồi làm tiếp giai đoạn đầu tiên chưa được đánh dấu `[x]`.
+
+## Trạng thái
+
+- Giai đoạn hiện tại: **0, lên kế hoạch**
+- Lần cập nhật gần nhất: 2026-12-19
+
+## Quy ước chung
+
+- Mỗi giai đoạn kết thúc bằng: chạy `pytest`, chạy thử app (mở server và gọi thử các trang), rồi `git commit`.
+- Không tạo remote, không push.
+- Schema database (`schema.sql`) được viết **đầy đủ ngay từ giai đoạn 1** cho mọi bảng, để không phải
+  migrate giữa các giai đoạn. Các giai đoạn sau chỉ thêm route, service và template.
+- `SECRET_KEY` (đọc từ biến môi trường hoặc file trong `instance/`) và `CSRFProtect` được bật **ngay từ
+  giai đoạn 1**, vì form nào cũng cần token CSRF và flash message cũng cần session. Giai đoạn 6 thêm
+  đăng nhập, trang setup, kiểm thử bảo mật và `SECURITY.md`.
+- `seed_demo.py` được **bổ sung dần**: giai đoạn nào thêm bảng mới thì thêm dữ liệu demo cho bảng đó,
+  để lần chạy thử nào cũng có dữ liệu.
+
+## Các giai đoạn
+
+- [ ] **0. Kế hoạch**: `PLAN.md`, `ASSUMPTIONS.md`, `git init`, `.gitignore`, `.venv`
+- [ ] **1. Ghi buổi tập + danh sách bài tập**
+  - `app.py`, `db.py`, `schema.sql` (toàn bộ bảng), `init_db.py`, `requirements.txt`
+  - Blueprint `workouts`: CRUD bản ghi tập, lọc theo bài tập và khoảng ngày, phân trang, xóa bằng POST, 404
+  - Blueprint `exercises`: thêm, sửa, chặn xóa khi đã có dữ liệu
+  - Route xuất CSV, `backup.py`
+  - `seed_demo.py` bản đầu (bài tập + 8 tháng bản ghi tập)
+  - Template gốc `base.html` (Pico.css qua CDN), flash message, hộp thoại xác nhận
+- [ ] **2. Dashboard + heatmap + bảng kỷ lục**
+  - `services/heatmap.py` (lưới 7 hàng × ~53 cột, 5 mức màu, chọn năm)
+  - `services/streaks.py` (streak theo tuần)
+  - `services/records.py` (PR, flash "🏆 New PR")
+  - Biểu đồ số hiệp mỗi tuần theo nhóm bài (Chart.js)
+  - Test: streak, mức màu heatmap
+- [ ] **3. Program**
+  - Blueprint `programs`: CRUD program, bài dự kiến, ghi buổi tập từ trang program
+  - `services/program_report.py`: tiến độ "Day X of Y", tỷ lệ tuân thủ, mốc test, báo cáo cuối đợt
+  - Form chấm điểm, nhận xét, Keep / Adjust / Drop; danh sách so sánh có sắp xếp
+  - Test: tỷ lệ tuân thủ, phần trăm cải thiện
+- [ ] **4. Chỉ số cơ thể + ảnh**
+  - Blueprint `body`: hồ sơ, CRUD chỉ số, BMI, biểu đồ, bảng tổng hợp theo năm
+  - Blueprint `photos`: upload (Pillow kiểm tra nội dung), lưu ngoài `static/`, thư viện theo năm, trang so sánh
+  - Test: upload (.exe, .php đổi đuôi, > 5 MB)
+- [ ] **5. Test thể lực**
+  - `data/standards.csv` (ngưỡng tạm, có ghi nguồn), `services/standards.py`
+  - Blueprint `benchmarks`: ghi kết quả, tổng quan, xếp mức, biểu đồ lịch sử, radar, banner cảnh báo
+  - Test: xếp mức theo bảng chuẩn
+- [ ] **6. Đăng nhập + bảo mật**
+  - Blueprint `auth`: setup lần đầu, đăng nhập, đăng xuất, đổi mật khẩu, bắt buộc đăng nhập mọi trang
+  - Xử lý lỗi CSRF, header bảo mật, `SECURITY.md`
+  - Test: CSRF, SQL injection, bắt buộc đăng nhập
+- [ ] **7. Thang kỹ năng (tùy chọn)**
+  - Blueprint `skills`: Front lever, Planche, Handstand, Muscle-up; đánh dấu bậc đã đạt
+- [ ] **8. Kiểm thử + tài liệu**
+  - Rà lại `seed_demo.py`, `backup.py`
+  - Smoke test (đăng nhập rồi GET mọi trang), chạy toàn bộ test
+  - `README.md`, `REQUIREMENTS_CHECKLIST.md`, hoàn thiện `ASSUMPTIONS.md`
+  - Kiểm tra giao diện bằng ảnh chụp (Edge headless)
+
+## Ghi chú tiến độ
+
+(Mỗi giai đoạn xong sẽ ghi 1–2 dòng ở đây: đã làm gì, test nào đã chạy.)

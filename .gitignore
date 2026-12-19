@@ -1,0 +1,11 @@
+# Môi trường ảo và file biên dịch của Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Database, ảnh người dùng, khóa bí mật: tất cả nằm trong instance/
+*.db
+instance/
+
+# Bản sao lưu do backup.py tạo
+backups/
